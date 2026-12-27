@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src data: blob:">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Under 700 °C: CIRA HYPROB 30 kN Methane Bell Cooling Search</title>
+<style>
+  :root {
+    --bg: #060709;
+    --panel: #0b0d11;
+    --card: #101319;
+    --border: #1d212a;
+    --border-hi: #343b48;
+    --text: #e4e8ef;
+    --muted: #8a929f;
+    --dim: #5d6472;
+    --ivory: #f2efe9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    min-height: 100vh;
+  }
+  @media (max-width: 980px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+    }
+  }
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    min-width: 0;
+  }
+  @media (max-width: 980px) {
+    .left-col { border-right: none; }
+  }
+  .viewport-wrap {
+    position: relative;
+    height: 72vh;
+    min-height: 510px;
+    background: radial-gradient(circle at 50% 52%, #1a0d0b 0%, #0d0e13 38%, #060709 76%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  @media (max-width: 640px) {
+    .viewport-wrap { height: 56vh; min-height: 370px; }
+  }
+  .more-drawer { display: none; flex-direction: column; gap: 10px; }
+  .more-drawer.open { display: flex; }
+  .why-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #c8cfd9;
+    line-height: 1.5;
+  }
+  canvas#bellCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  canvas#bellCanvas:active { cursor: grabbing; }
+  canvas#bellCanvas:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--border-hi);
+  }
+  .top-overlay {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .title-block { max-width: 560px; pointer-events: auto; }
+  .status-pill {
+    display: inline-block;
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid var(--border-hi);
+    background: rgba(16, 19, 25, 0.88);
+    color: #c8ced9;
+    border-radius: 3px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 17.5px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    color: #f1f3f7;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .hud-metrics {
+    display: flex;
+    gap: 14px;
+    background: rgba(11, 13, 17, 0.88);
+    border: 1px solid var(--border);
+    padding: 9px 13px;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: auto;
+  }
+  @media (max-width: 720px) {
+    .top-overlay { flex-direction: column; gap: 8px; }
+    .hud-metrics { width: 100%; justify-content: space-between; padding: 7px 10px; }
+  }
+  .metric-box { text-align: right; }
+  @media (max-width: 720px) { .metric-box { text-align: left; } }
+  .metric-val {
+    font-size: 22px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .metric-lbl {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .bottom-overlay {
+    position: absolute;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .thermal-legend {
+    background: rgba(11, 13, 17, 0.9);
+    border: 1px solid var(--border);
+    padding: 8px 11px;
+    border-radius: 4px;
+    min-width: 245px;
+    pointer-events: auto;
+  }
+  .legend-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .heat-bar {
+    position: relative;
+    height: 8px;
+    border-radius: 2px;
+    margin: 5px 0 4px;
+    background: linear-gradient(90deg, #160807 0%, #4d100c 28%, #9e2713 52%, #e36820 71.4%, #f7b045 86%, #fff5cf 100%);
+  }
+  .heat-limit-tick {
+    position: absolute;
+    left: 71.43%;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: #ffffff;
+  }
+  .legend-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .cam-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  button, select {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 3px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button:hover, select:hover { border-color: #555e70; }
+  button.active-btn {
+    background: #202530;
+    border-color: #8c95a6;
+    color: #ffffff;
+  }
+  .gen-strip {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+  .gen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .gen-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gen-story {
+    font-size: 12px;
+    color: #b7becb;
+    margin-top: 5px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #222732;
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e4e8ef;
+    border: 2px solid #0b0d11;
+    cursor: pointer;
+  }
+  .inspector-section {
+    padding: 14px 16px 18px;
+    background: var(--bg);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sec-title {
+    font-size: 12.5px;
+    font-weight: 560;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #cfd5e0;
+  }
+  .sec-note { font-size: 11.5px; color: var(--muted); }
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 820px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+  .chart-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 9px 10px;
+  }
+  .chart-title {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    font-variant-numeric: tabular-nums;
+  }
+  canvas.axial-chart {
+    width: 100%;
+    height: 145px;
+    display: block;
+    cursor: crosshair;
+  }
+  .tabs-bar {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .tab-pane { display: none; font-size: 12px; color: #c4cad6; }
+  .tab-pane.open { display: block; }
+  table.data-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.data-tbl th, table.data-tbl td {
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  table.data-tbl th {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  table.data-tbl tr.clickable-row { cursor: pointer; }
+  table.data-tbl tr.clickable-row:hover { background: #131720; }
+  .right-col {
+    background: var(--panel);
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .verdict-card {
+    background: var(--card);
+    border: 1px solid var(--border-hi);
+    border-radius: 4px;
+    padding: 11px 12px;
+  }
+  .verdict-headline {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #f3f5f8;
+    margin-bottom: 4px;
+  }
+  .verdict-detail {
+    font-size: 11.8px;
+    color: #b4bcc9;
+    font-variant-numeric: tabular-nums;
+  }
+  .control-group {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .ctrl-row { display: flex; flex-direction: column; gap: 3px; }
+  .ctrl-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    color: #dfe4ec;
+    font-variant-numeric: tabular-nums;
+  }
+  .ctrl-val { font-weight: 600; color: #ffffff; }
+  .ctrl-help {
+    font-size: 10.8px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .kv-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 7px 9px;
+    border-radius: 3px;
+  }
+  .kv-k { font-size: 10.5px; color: var(--muted); }
+  .kv-v { font-size: 12.5px; font-weight: 560; color: var(--text); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .unchecked-banner {
+    border: 1px solid #4a3a2a;
+    background: rgba(40, 22, 14, 0.38);
+    padding: 8px 10px;
+    border-radius: 3px;
+    font-size: 11.5px;
+    color: #e6cbb3;
+  }
+  .tbl-scroll { overflow-x: auto; max-height: 270px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="left-col">
+    <div class="viewport-wrap">
+      <canvas id="bellCanvas" tabindex="0" aria-label="3D rocket bell with regeneratively cooled channels. Drag with mouse or touch, use arrow keys to rotate, plus or minus to zoom, and click any channel to inspect its length profile."></canvas>
+
+      <div class="top-overlay">
+        <div class="title-block">
+          <h1>Keep a 30 kN Methane Rocket Bell Under 700 °C</h1>
+          <div class="subtitle">CIRA HYPROB DEMO-0A (55 bar, O/F 3.4, 1.92 kg/s LCH4, CuCrZr). Drag to turn, click any channel, or pull the three sliders to beat the team's best.</div>
+        </div>
+        <div class="hud-metrics">
+          <div class="metric-box">
+            <div class="metric-val" id="hudPeakTemp">-- °C</div>
+            <div class="metric-lbl" id="hudPeakLoc">Peak inner wall (limit 700 °C)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="hudThroatTemp">-- °C</div>
+            <div class="metric-lbl">Throat wall (x = 270 mm)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="hudDp">-- bar</div>
+            <div class="metric-lbl">Channel loss (cap 10.0 bar)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-overlay">
+        <div class="thermal-legend">
+          <div class="legend-title">
+            <span>Inner Wall Temperature (°C)</span>
+            <span>White tick = 700 °C limit</span>
+          </div>
+          <div class="heat-bar"><div class="heat-limit-tick" title="700 °C thermal limit"></div></div>
+          <div class="legend-scale">
+            <span>100°</span><span>300°</span><span>500°</span><span style="color:#e5e8ef;font-weight:600">700°</span><span>900°C</span>
+          </div>
+        </div>
+        <div class="cam-bar">
+          <button type="button" id="btnPrevChan" title="Select previous channel (key [)">Prev Ch</button>
+          <button type="button" id="btnNextChan" title="Select next channel (key ])">Next Ch</button>
+          <button type="button" id="btnCutaway" title="Toggle half-bell cutaway to inspect inner hot-gas wall and ribs">Cutaway</button>
+          <button type="button" id="btnResetCam" title="Reset 3D camera orientation (key R)">Reset View</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gen-strip">
+      <div class="gen-header">
+        <div>
+          <span class="sec-title">Search Generations</span>
+          <span class="sec-note" id="genLabelText" style="margin-left:8px;"></span>
+        </div>
+        <div class="gen-controls">
+          <button type="button" id="btnPlayGen" title="Play through search generations (Space when canvas focused)">Play Search</button>
+          <button type="button" id="btnLoadTeamBest" title="Restore the team's best verified design">Team's Best</button>
+        </div>
+      </div>
+      <input type="range" id="genSlider" min="0" max="1" step="1" value="1" aria-label="Step through cooling channel search generations to watch the shape morph and wall temperature fall">
+      <div class="gen-story" id="genStoryText"></div>
+    </div>
+
+    <div class="inspector-section">
+      <div class="why-box">
+        <strong>Why the hottest wall spot sits in the upstream chamber (0 to 121 mm) instead of the throat (270 mm):</strong> Cold liquid methane (-163 °C) enters at the nozzle exit (440 mm) and reaches the narrow 270 mm throat still cold (-55 °C) inside tightly pinched slots that hold the throat near 386 to 410 °C, whereas by the time it reaches the twice-wider cylindrical chamber (x = 181 mm) it has absorbed 1.8 MW, warmed to 69 °C and expanded almost tenfold, and it leaves at the injector as 279 °C gas after 3.0 MW. That thin, warm gas cools the wall less. CIRA's 3D reactive CFD also places the peak wall temperature in the upstream chamber (at x = 53 mm rather than the throat); uniform channels peak right at 0 mm because unfitted 1D Bartz assumes full flame temperature from x = 0, while our winning variable-twist spiral PL043 winds steeply (38.8°) near the injector to cool 0 mm and push the 529.3 °C (2D) / 514.9 °C (1D) peak to x = 121 mm.
+      </div>
+      <div class="sec-head">
+        <div>
+          <span class="sec-title" id="selectedChanTitle">Clicked Channel #1 Axial Profile</span>
+          <span class="sec-note" id="selectedChanMeta" style="margin-left:8px;">Click any channel on the 3D bell or hover charts to read exact station values.</span>
+        </div>
+        <div class="sec-note" id="hoverReadout"></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><span>Wall &amp; Coolant Temps (°C)</span><span id="chartTempSummary"></span></div>
+          <canvas id="chartTemp" class="axial-chart"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><span>Methane Pressure (bar)</span><span id="chartPresSummary"></span></div>
+          <canvas id="chartPres" class="axial-chart"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><span>Coolant Speed (m/s)</span><span id="chartVelSummary"></span></div>
+          <canvas id="chartVel" class="axial-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active-btn" data-tab="tabFamilies">4 Channel Families</button>
+        <button type="button" class="tab-btn" data-tab="tabChecks">Two Solver Checks &amp; Print Limits</button>
+        <button type="button" class="tab-btn" data-tab="tabEngine">Fixed Engine &amp; Sources</button>
+        <button type="button" class="tab-btn" data-tab="tabDesigns">Designs Tried (<span id="totalDesignsCount">0</span>)</button>
+      </div>
+
+      <div id="tabFamilies" class="tab-pane open">
+        <p style="margin-bottom:8px;color:var(--muted)">Click any family row below to load its best printable (&le; 10.0 bar) geometry onto the 3D bell and sliders.</p>
+        <div class="tbl-scroll">
+          <table class="data-tbl" id="familyTable">
+            <thead>
+              <tr>
+                <th>Family</th><th>ID</th><th>Channels</th><th>Inlet Mode</th><th>Peak Wall (°C)</th><th>Throat (°C)</th><th>Loss (bar)</th><th>Min Rib / Max Width</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabChecks" class="tab-pane">
+        <div id="check2BannerBox" style="margin-bottom:10px;"></div>
+        <div class="kv-grid" id="checksGrid"></div>
+      </div>
+
+      <div id="tabEngine" class="tab-pane">
+        <div class="kv-grid">
+          <div class="kv-item"><div class="kv-k">Published Engine</div><div class="kv-v">CIRA HYPROB DEMO-0A (30 kN vac / 23.7 kN SL)</div></div>
+          <div class="kv-item"><div class="kv-k">Chamber Pressure &amp; O/F</div><div class="kv-v">55.0 bar fixed | O/F = 3.40 (LOX / LCH4)</div></div>
+          <div class="kv-item"><div class="kv-k">Propellant &amp; Coolant Flow</div><div class="kv-v">1.920 kg/s LCH4 coolant | 6.528 kg/s LOX</div></div>
+          <div class="kv-item"><div class="kv-k">Wall Alloy &amp; Roughness</div><div class="kv-v">CuCrZr (318 to 334 W/m-K), LPBF ks = 15 um</div></div>
+          <div class="kv-item"><div class="kv-k">Fixed Bell Contour</div><div class="kv-v">L = 440 mm, Rc = 59.8, Rt = 29.9 (x=270), Re = 89.7 mm</div></div>
+          <div class="kv-item"><div class="kv-k">Coolant Supply &amp; Cap</div><div class="kv-v">Inlet 110.0 K, 80.0 bar | Flight loss cap 10.0 bar</div></div>
+        </div>
+        <p style="margin-top:9px;color:var(--muted);font-size:11.5px;">
+          Primary sources: Ricci, Battista &amp; Fragiacomo, <i>Energies</i> 2022, 15(12), 4190 (DOI 10.3390/en15124190);
+          Romano, Ricci &amp; Battista, <i>Aerotecnica Missili &amp; Spazio</i> 2024 (DOI 10.1007/s42496-024-00214-8);
+          Ricci et al., <i>Aerospace</i> 2021, 8(6), 151; De Groh et al., <i>J. Mater. Eng. Perform.</i> 2008, 17, 594-606;
+          Bartz, <i>Jet Propulsion</i> 1957; Setzmann &amp; Wagner, <i>J. Phys. Chem. Ref. Data</i> 1991 (NIST Methane EOS).
+        </p>
+      </div>
+
+      <div id="tabDesigns" class="tab-pane">
+        <p style="margin-bottom:7px;color:var(--muted)" id="designsSummaryLine"></p>
+        <div class="tbl-scroll">
+          <table class="data-tbl" id="designsSampleTable">
+            <thead>
+              <tr>
+                <th>ID</th><th>Gen</th><th>Family</th><th>N</th><th>h_thr / h_ch (mm)</th><th>Twist (°)</th><th>Peak (°C)</th><th>dP (bar)</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="right-col" aria-label="Interactive cooling channel design controls">
+    <div class="verdict-card" id="verdictCard">
+      <div class="verdict-headline" id="verdictHeadline">Evaluating design...</div>
+      <div class="verdict-detail" id="verdictDetail"></div>
+    </div>
+
+    <div class="control-group">
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <label for="ctrlTwistThroat">Helix Twist Angle</label>
+          <span class="ctrl-val" id="valTwistThroat">25.7°</span>
+        </div>
+        <input type="range" id="ctrlTwistThroat" min="0" max="55" step="0.5" value="25.7">
+        <div class="ctrl-help">Winds channels around the bell, boosting curved-channel Dean mixing and narrowing normal slot width.</div>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <label for="ctrlN">Channel Count</label>
+          <span class="ctrl-val" id="valN">94</span>
+        </div>
+        <input type="range" id="ctrlN" min="32" max="128" step="2" value="94">
+        <div class="ctrl-help">Number of channels around the bell. More channels add copper fin area; too many pinch slot width below 0.80 mm.</div>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <label for="ctrlHThroat">Channel Height (Throat)</label>
+          <span class="ctrl-val" id="valHThroat">2.95 mm</span>
+        </div>
+        <input type="range" id="ctrlHThroat" min="0.85" max="5.50" step="0.05" value="2.95">
+        <div class="ctrl-help">Radial slot depth (scales chamber and skirt height proportionally unless tuned under More settings).</div>
+      </div>
+    </div>
+
+    <button type="button" id="btnMoreSettings" aria-expanded="false" style="width:100%;padding:8px 10px;text-align:center;">More settings</button>
+
+    <div class="more-drawer" id="moreDrawer">
+      <div class="control-group">
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlFamily">Channel Family</label>
+            <span class="ctrl-val" id="valFamily">Spiral</span>
+          </div>
+          <select id="ctrlFamily">
+            <option value="straight">Straight (axial slots)</option>
+            <option value="spiral">Spiral (variable-helix wound channels)</option>
+            <option value="branching">Branching (splits 1-to-2 in wide zones)</option>
+            <option value="lattice">Lattice (self-supporting diamond criss-cross)</option>
+          </select>
+          <div class="ctrl-help">Switches between straight, spiral, branching, and diamond-lattice channel families.</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlInlet">Inlet Position &amp; Flow Direction</label>
+          </div>
+          <select id="ctrlInlet">
+            <option value="nozzle_exit">Nozzle Exit Counterflow (440 mm to 0 mm)</option>
+            <option value="mid_bell_split">Mid-Bell Split Manifold (340 mm tee split)</option>
+            <option value="injector_end">Injector End Coflow (0 mm to 440 mm)</option>
+          </select>
+          <div class="ctrl-help">Sets where cold 110 K liquid methane enters the jacket and which way it marches.</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlTwistEnd">Baseline End Twist Angle</label>
+            <span class="ctrl-val" id="valTwistEnd">25.1°</span>
+          </div>
+          <input type="range" id="ctrlTwistEnd" min="0" max="48" step="0.5" value="25.1">
+          <div class="ctrl-help">Helix angle away from the twist focus station.</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlTwistX">Where Twist Changes (Focus x)</label>
+            <span class="ctrl-val" id="valTwistX">113 mm</span>
+          </div>
+          <input type="range" id="ctrlTwistX" min="0" max="360" step="5" value="113">
+          <div class="ctrl-help">Axial station (0 mm injector to 440 mm exit) where focus helix twist concentrates.</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlHChamber">Chamber Channel Height</label>
+            <span class="ctrl-val" id="valHChamber">3.93 mm</span>
+          </div>
+          <input type="range" id="ctrlHChamber" min="0.90" max="6.20" step="0.05" value="3.93">
+          <div class="ctrl-help">Slot depth in the cylindrical chamber (x &le; 150 mm).</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlHExit">Nozzle Skirt Channel Height</label>
+            <span class="ctrl-val" id="valHExit">4.34 mm</span>
+          </div>
+          <input type="range" id="ctrlHExit" min="0.90" max="6.20" step="0.05" value="4.34">
+          <div class="ctrl-help">Slot depth near the 440 mm nozzle exit.</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlWall">Inner Hot-Gas Wall Thickness</label>
+            <span class="ctrl-val" id="valWall">0.87 mm</span>
+          </div>
+          <input type="range" id="ctrlWall" min="0.60" max="1.40" step="0.01" value="0.87">
+          <div class="ctrl-help">CuCrZr liner thickness; LPBF print floor refuses walls under 0.80 mm.</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlRib">Throat Rib Thickness</label>
+            <span class="ctrl-val" id="valRib">0.71 mm</span>
+          </div>
+          <input type="range" id="ctrlRib" min="0.50" max="1.40" step="0.01" value="0.71">
+          <div class="ctrl-help">Copper fin width at throat; LPBF print floor refuses ribs under 0.70 mm.</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <label for="ctrlFlare">Rib Flare Toward Wide Bell</label>
+            <span class="ctrl-val" id="valFlare">0.88</span>
+          </div>
+          <input type="range" id="ctrlFlare" min="0.00" max="1.25" step="0.02" value="0.88">
+          <div class="ctrl-help">How strongly ribs widen with radius to keep channel roof span at or under 4.80 mm.</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const ENGINE_SPEC = {"engine_name":"CIRA HYPROB DEMO-0A (30 kN LOX/LCH4 Regeneratively Cooled Thrust Chamber)","citations":[{"authors":"Ricci, D.; Battista, F.; Fragiacomo, M.","title":"Transcritical Behavior of Methane in the Cooling Jacket of a Liquid-Oxygen/Liquid-Methane Rocket-Engine Demonstrator","journal":"Energies","volume":"15(12), 4190","date":"2022-06-07","doi":"10.3390/en15124190","url":"https://www.mdpi.com/1996-1073/15/12/4190"},{"authors":"Romano, A.; Ricci, D.; Battista, F.","title":"1D Numerical Simulations Aimed to Reproduce the Operative Conditions of a LOX/LCH4 Engine Demonstrator","journal":"Aerotecnica Missili & Spazio","date":"2024-04-28","doi":"10.1007/s42496-024-00214-8","url":"https://doi.org/10.21203/rs.3.rs-3866302/v1"},{"authors":"Ricci, D.; Battista, F.; Fragiacomo, M.","title":"Numerical Investigation on the Thermal Behaviour of a LOx/LCH4 Demonstrator Cooling System","journal":"Aerospace","volume":"8(6), 151","date":"2021-06-01","doi":"10.3390/aerospace8060151","url":"https://www.mdpi.com/2226-4310/8/6/151"},{"authors":"De Groh, H.C. III; Ellis, D.L.; Loewenthal, W.S.","title":"Comparison of GRCop-84 to Other Cu Alloys with High Thermal Conductivities","journal":"Journal of Materials Engineering and Performance","volume":"17, 594-606","date":"2008-08-01","doi":"10.1007/s11665-007-9175-3"}],"operating_point":{"thrust_vac_kN":30.0,"thrust_sl_kN":23.7,"Isp_sl_s":286.0,"P_chamber_Pa":5500000.0,"P_chamber_bar":55.0,"mixture_ratio_OF":3.4,"m_dot_fuel_coolant_kg_s":1.92,"m_dot_oxidizer_kg_s":6.528,"m_dot_total_kg_s":8.448,"coolant_fluid":"Liquid / Transcritical Methane (LCH4)","search_coolant_T_in_K":110.0,"search_coolant_P_in_bar":80.0,"search_max_dp_bar":10.0,"wall_temperature_limit_C":700.0,"wall_temperature_limit_K":973.15},"wall_alloy":{"name":"CuCrZr (Cu-0.8Cr-0.1Zr precipitation-hardened copper alloy)","density_kg_m3":8890.0,"k_formula_W_mK":"320.0 + 0.032 * (T_K - 300.0) - 2.8e-5 * (T_K - 300.0)**2  (318-334 W/m-K over 300-973 K, De Groh et al. 2008)","lpbf_roughness_Ra_um":8.0,"lpbf_sand_grain_roughness_m":1.5e-05},"manufacturing_constraints_lpbf":{"process":"Vertical Laser Powder Bed Fusion (LPBF) along nozzle x-axis","min_inner_wall_mm":0.8,"min_rib_thickness_mm":0.7,"min_channel_width_mm":0.8,"min_channel_height_mm":0.8,"max_channel_width_mm":4.8,"max_overhang_deg":45.0,"note":"Channels use a self-supporting 45-deg teardrop/gabled close-out cap for widths <= 4.8 mm and refuse local helix angles whose combined surface+helix tilt exceeds the 45-deg overhang limit without internal lattice support."},"geometry":{"L_total_m":0.44,"L_cyl_m":0.192,"x_throat_m":0.27,"R_chamber_m":0.0598,"R_throat_m":0.0299,"R_exit_m":0.0897,"R_throat_curv_upstream_m":0.04485,"R_throat_curv_downstream_m":0.01495,"throat_index":47,"nx":81},"hot_gas":{"T_comb_K":3559.44,"cstar_ideal_m_s":1853.97,"eta_cstar":0.98,"cstar_eff_m_s":1816.89,"cp_chamber_J_kgK":2331.0,"mu_chamber_Pa_s":0.0001031297,"Pr_chamber":0.6136,"gamma_chamber":1.145,"stations":[{"idx":0,"x_m":0.0,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":1,"x_m":0.007537,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":2,"x_m":0.015075,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":3,"x_m":0.022612,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":4,"x_m":0.03015,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":5,"x_m":0.037687,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":6,"x_m":0.045225,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":7,"x_m":0.052762,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":8,"x_m":0.060299,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":9,"x_m":0.067837,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":10,"x_m":0.075374,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":11,"x_m":0.082912,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":12,"x_m":0.090449,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":13,"x_m":0.097987,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":14,"x_m":0.105524,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":15,"x_m":0.113062,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":16,"x_m":0.120599,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":17,"x_m":0.128136,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":18,"x_m":0.135673,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":19,"x_m":0.14321,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":20,"x_m":0.150744,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":21,"x_m":0.158273,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":22,"x_m":0.165789,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":23,"x_m":0.173274,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":24,"x_m":0.180692,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":25,"x_m":0.187983,"r_m":0.0598,"area_ratio":4.0,"Mach":0.1464,"P_gas_Pa":5429812.87,"T_gas_K":3538.92,"T_aw_K":3542.39,"cp_gas":2330.7,"mu_gas":0.000103046,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":0.0},{"idx":26,"x_m":0.195054,"r_m":0.059666,"area_ratio":3.98211,"Mach":0.14707,"P_gas_Pa":5429169.69,"T_gas_K":3538.88,"T_aw_K":3542.38,"cp_gas":2330.7,"mu_gas":0.0001030453,"k_gas":0.39138,"Pr_gas":0.6136,"gamma_gas":1.1994,"drdx":-0.08652},{"idx":27,"x_m":0.20179,"r_m":0.058505,"area_ratio":3.82866,"Mach":0.15312,"P_gas_Pa":5423267.46,"T_gas_K":3538.54,"T_aw_K":3542.33,"cp_gas":2330.67,"mu_gas":0.0001030382,"k_gas":0.39134,"Pr_gas":0.6137,"gamma_gas":1.1994,"drdx":-0.25244},{"idx":28,"x_m":0.208085,"r_m":0.05651,"area_ratio":3.57195,"Mach":0.16446,"P_gas_Pa":5411589.16,"T_gas_K":3537.85,"T_aw_K":3542.23,"cp_gas":2330.62,"mu_gas":0.0001030241,"k_gas":0.39127,"Pr_gas":0.6137,"gamma_gas":1.1994,"drdx":-0.37649},{"idx":29,"x_m":0.213873,"r_m":0.054065,"area_ratio":3.26953,"Mach":0.18022,"P_gas_Pa":5394020.4,"T_gas_K":3536.82,"T_aw_K":3542.07,"cp_gas":2330.55,"mu_gas":0.0001030029,"k_gas":0.39117,"Pr_gas":0.6137,"gamma_gas":1.1994,"drdx":-0.46411},{"idx":30,"x_m":0.219143,"r_m":0.051458,"area_ratio":2.96184,"Mach":0.19978,"P_gas_Pa":5370091.84,"T_gas_K":3535.41,"T_aw_K":3541.86,"cp_gas":2330.44,"mu_gas":0.000102974,"k_gas":0.39103,"Pr_gas":0.6137,"gamma_gas":1.1994,"drdx":-0.52185},{"idx":31,"x_m":0.223924,"r_m":0.048874,"area_ratio":2.67185,"Mach":0.22268,"P_gas_Pa":5339129.74,"T_gas_K":3533.58,"T_aw_K":3541.58,"cp_gas":2330.31,"mu_gas":0.0001029364,"k_gas":0.39085,"Pr_gas":0.6137,"gamma_gas":1.1994,"drdx":-0.55607},{"idx":32,"x_m":0.228274,"r_m":0.046415,"area_ratio":2.40976,"Mach":0.2486,"P_gas_Pa":5300303.96,"T_gas_K":3531.27,"T_aw_K":3541.24,"cp_gas":2330.14,"mu_gas":0.0001028889,"k_gas":0.39061,"Pr_gas":0.6138,"gamma_gas":1.1994,"drdx":-0.57219},{"idx":33,"x_m":0.232254,"r_m":0.044129,"area_ratio":2.17828,"Mach":0.27738,"P_gas_Pa":5252650.53,"T_gas_K":3528.41,"T_aw_K":3540.81,"cp_gas":2329.93,"mu_gas":0.0001028302,"k_gas":0.39033,"Pr_gas":0.6138,"gamma_gas":1.1993,"drdx":-0.57441},{"idx":34,"x_m":0.235923,"r_m":0.042034,"area_ratio":1.97637,"Mach":0.30891,"P_gas_Pa":5195087.29,"T_gas_K":3524.93,"T_aw_K":3540.29,"cp_gas":2329.67,"mu_gas":0.0001027587,"k_gas":0.38998,"Pr_gas":0.6139,"gamma_gas":1.1993,"drdx":-0.56584},{"idx":35,"x_m":0.239333,"r_m":0.040131,"area_ratio":1.80147,"Mach":0.34319,"P_gas_Pa":5126440.79,"T_gas_K":3520.73,"T_aw_K":3539.66,"cp_gas":2329.36,"mu_gas":0.0001026724,"k_gas":0.38956,"Pr_gas":0.6139,"gamma_gas":1.1992,"drdx":-0.54875},{"idx":36,"x_m":0.242528,"r_m":0.038414,"area_ratio":1.65061,"Mach":0.38023,"P_gas_Pa":5045476.75,"T_gas_K":3515.72,"T_aw_K":3538.91,"cp_gas":2328.99,"mu_gas":0.0001025693,"k_gas":0.38906,"Pr_gas":0.614,"gamma_gas":1.1992,"drdx":-0.52476},{"idx":37,"x_m":0.245546,"r_m":0.036874,"area_ratio":1.5209,"Mach":0.42009,"P_gas_Pa":4950942.67,"T_gas_K":3509.78,"T_aw_K":3538.02,"cp_gas":2328.55,"mu_gas":0.000102447,"k_gas":0.38846,"Pr_gas":0.6141,"gamma_gas":1.1991,"drdx":-0.49502},{"idx":38,"x_m":0.248415,"r_m":0.035502,"area_ratio":1.4098,"Mach":0.46285,"P_gas_Pa":4841620.75,"T_gas_K":3502.79,"T_aw_K":3536.97,"cp_gas":2328.04,"mu_gas":0.0001023029,"k_gas":0.38776,"Pr_gas":0.6142,"gamma_gas":1.199,"drdx":-0.46034},{"idx":39,"x_m":0.251163,"r_m":0.034289,"area_ratio":1.31515,"Mach":0.5086,"P_gas_Pa":4716394.15,"T_gas_K":3494.6,"T_aw_K":3535.75,"cp_gas":2327.44,"mu_gas":0.0001021341,"k_gas":0.38694,"Pr_gas":0.6143,"gamma_gas":1.1989,"drdx":-0.42131},{"idx":40,"x_m":0.25381,"r_m":0.03323,"area_ratio":1.23513,"Mach":0.55742,"P_gas_Pa":4574326.38,"T_gas_K":3485.09,"T_aw_K":3534.32,"cp_gas":2326.74,"mu_gas":0.0001019376,"k_gas":0.38598,"Pr_gas":0.6145,"gamma_gas":1.1988,"drdx":-0.37831},{"idx":41,"x_m":0.256375,"r_m":0.032318,"area_ratio":1.1683,"Mach":0.6094,"P_gas_Pa":4414757.62,"T_gas_K":3474.09,"T_aw_K":3532.68,"cp_gas":2325.93,"mu_gas":0.0001017101,"k_gas":0.38488,"Pr_gas":0.6147,"gamma_gas":1.1987,"drdx":-0.33158},{"idx":42,"x_m":0.258874,"r_m":0.031552,"area_ratio":1.11353,"Mach":0.66462,"P_gas_Pa":4237420.04,"T_gas_K":3461.45,"T_aw_K":3530.8,"cp_gas":2325.0,"mu_gas":0.0001014483,"k_gas":0.38361,"Pr_gas":0.6149,"gamma_gas":1.1985,"drdx":-0.28128},{"idx":43,"x_m":0.26132,"r_m":0.030928,"area_ratio":1.06997,"Mach":0.72313,"P_gas_Pa":4042589.85,"T_gas_K":3447.02,"T_aw_K":3528.65,"cp_gas":2323.94,"mu_gas":0.0001011489,"k_gas":0.38215,"Pr_gas":0.6151,"gamma_gas":1.1984,"drdx":-0.22746},{"idx":44,"x_m":0.263728,"r_m":0.030449,"area_ratio":1.03706,"Mach":0.78489,"P_gas_Pa":3831364.1,"T_gas_K":3430.68,"T_aw_K":3526.22,"cp_gas":2322.74,"mu_gas":0.000100809,"k_gas":0.3805,"Pr_gas":0.6154,"gamma_gas":1.1982,"drdx":-0.17008},{"idx":45,"x_m":0.266107,"r_m":0.030116,"area_ratio":1.0145,"Mach":0.84951,"P_gas_Pa":3606566.35,"T_gas_K":3412.39,"T_aw_K":3523.5,"cp_gas":2321.39,"mu_gas":0.0001004278,"k_gas":0.37865,"Pr_gas":0.6157,"gamma_gas":1.198,"drdx":-0.10906},{"idx":46,"x_m":0.268469,"r_m":0.029934,"area_ratio":1.00228,"Mach":0.91425,"P_gas_Pa":3379994.99,"T_gas_K":3392.92,"T_aw_K":3520.62,"cp_gas":2319.96,"mu_gas":0.0001000208,"k_gas":0.37667,"Pr_gas":0.616,"gamma_gas":1.1977,"drdx":-0.04425},{"idx":47,"x_m":0.27,"r_m":0.0299,"area_ratio":1.0,"Mach":1.0,"P_gas_Pa":3081584.5,"T_gas_K":3365.44,"T_aw_K":3516.56,"cp_gas":2317.93,"mu_gas":9.944469e-05,"k_gas":0.37388,"Pr_gas":0.6165,"gamma_gas":1.1974,"drdx":-0.0},{"idx":48,"x_m":0.273185,"r_m":0.030243,"area_ratio":1.02309,"Mach":1.12894,"P_gas_Pa":2645960.33,"T_gas_K":3320.79,"T_aw_K":3510.0,"cp_gas":2314.6,"mu_gas":9.850373e-05,"k_gas":0.36932,"Pr_gas":0.6173,"gamma_gas":1.1969,"drdx":0.21807},{"idx":49,"x_m":0.275559,"r_m":0.030972,"area_ratio":1.073,"Mach":1.25186,"P_gas_Pa":2255585.84,"T_gas_K":3274.85,"T_aw_K":3503.28,"cp_gas":2311.15,"mu_gas":9.752957e-05,"k_gas":0.36462,"Pr_gas":0.6182,"gamma_gas":1.1963,"drdx":0.40059},{"idx":50,"x_m":0.277958,"r_m":0.032006,"area_ratio":1.14586,"Mach":1.36836,"P_gas_Pa":1915388.72,"T_gas_K":3228.63,"T_aw_K":3496.56,"cp_gas":2307.62,"mu_gas":9.654303e-05,"k_gas":0.35986,"Pr_gas":0.6191,"gamma_gas":1.1958,"drdx":0.43292},{"idx":51,"x_m":0.280394,"r_m":0.033058,"area_ratio":1.22239,"Mach":1.46037,"P_gas_Pa":1670019.2,"T_gas_K":3190.47,"T_aw_K":3491.05,"cp_gas":2304.65,"mu_gas":9.572391e-05,"k_gas":0.35591,"Pr_gas":0.6198,"gamma_gas":1.1953,"drdx":0.43061},{"idx":52,"x_m":0.282878,"r_m":0.034125,"area_ratio":1.30257,"Mach":1.53908,"P_gas_Pa":1477365.99,"T_gas_K":3156.8,"T_aw_K":3486.2,"cp_gas":2301.99,"mu_gas":9.499727e-05,"k_gas":0.35242,"Pr_gas":0.6205,"gamma_gas":1.1949,"drdx":0.42825},{"idx":53,"x_m":0.285425,"r_m":0.035212,"area_ratio":1.38692,"Mach":1.60941,"P_gas_Pa":1318874.16,"T_gas_K":3125.98,"T_aw_K":3481.79,"cp_gas":2299.52,"mu_gas":9.432902e-05,"k_gas":0.34922,"Pr_gas":0.6211,"gamma_gas":1.1946,"drdx":0.42583},{"idx":54,"x_m":0.28805,"r_m":0.036327,"area_ratio":1.4761,"Mach":1.67399,"P_gas_Pa":1184593.94,"T_gas_K":3097.1,"T_aw_K":3477.67,"cp_gas":2297.16,"mu_gas":9.370037e-05,"k_gas":0.34621,"Pr_gas":0.6217,"gamma_gas":1.1943,"drdx":0.42334},{"idx":55,"x_m":0.29077,"r_m":0.037475,"area_ratio":1.57088,"Mach":1.73449,"P_gas_Pa":1068419.61,"T_gas_K":3069.6,"T_aw_K":3473.76,"cp_gas":2294.87,"mu_gas":9.309914e-05,"k_gas":0.34334,"Pr_gas":0.6223,"gamma_gas":1.194,"drdx":0.42076},{"idx":56,"x_m":0.293607,"r_m":0.038665,"area_ratio":1.6722,"Mach":1.79205,"P_gas_Pa":966276.7,"T_gas_K":3043.05,"T_aw_K":3470.0,"cp_gas":2292.63,"mu_gas":9.251646e-05,"k_gas":0.34056,"Pr_gas":0.6228,"gamma_gas":1.1937,"drdx":0.41807},{"idx":57,"x_m":0.296584,"r_m":0.039905,"area_ratio":1.78122,"Mach":1.84754,"P_gas_Pa":875287.88,"T_gas_K":3017.12,"T_aw_K":3466.35,"cp_gas":2290.4,"mu_gas":9.194526e-05,"k_gas":0.33784,"Pr_gas":0.6234,"gamma_gas":1.1934,"drdx":0.41524},{"idx":58,"x_m":0.299731,"r_m":0.041207,"area_ratio":1.89937,"Mach":1.90166,"P_gas_Pa":793341.28,"T_gas_K":2991.53,"T_aw_K":3462.75,"cp_gas":2288.15,"mu_gas":9.137947e-05,"k_gas":0.33515,"Pr_gas":0.6239,"gamma_gas":1.1931,"drdx":0.41226},{"idx":59,"x_m":0.303084,"r_m":0.042584,"area_ratio":2.02839,"Mach":1.95501,"P_gas_Pa":718842.73,"T_gas_K":2966.04,"T_aw_K":3459.18,"cp_gas":2285.87,"mu_gas":9.081358e-05,"k_gas":0.33246,"Pr_gas":0.6244,"gamma_gas":1.1929,"drdx":0.40908},{"idx":60,"x_m":0.306683,"r_m":0.04405,"area_ratio":2.17047,"Mach":2.00811,"P_gas_Pa":650574.42,"T_gas_K":2940.4,"T_aw_K":3455.59,"cp_gas":2283.54,"mu_gas":9.024235e-05,"k_gas":0.32976,"Pr_gas":0.6249,"gamma_gas":1.1926,"drdx":0.40566},{"idx":61,"x_m":0.310579,"r_m":0.045624,"area_ratio":2.32828,"Mach":2.06146,"P_gas_Pa":587607.52,"T_gas_K":2914.39,"T_aw_K":3451.97,"cp_gas":2281.11,"mu_gas":8.966076e-05,"k_gas":0.32701,"Pr_gas":0.6254,"gamma_gas":1.1924,"drdx":0.40197},{"idx":62,"x_m":0.314829,"r_m":0.047323,"area_ratio":2.50501,"Mach":2.11545,"P_gas_Pa":529265.37,"T_gas_K":2887.81,"T_aw_K":3448.28,"cp_gas":2278.58,"mu_gas":8.906414e-05,"k_gas":0.3242,"Pr_gas":0.626,"gamma_gas":1.1922,"drdx":0.39793},{"idx":63,"x_m":0.319496,"r_m":0.04917,"area_ratio":2.70434,"Mach":2.17042,"P_gas_Pa":475104.78,"T_gas_K":2860.5,"T_aw_K":3444.5,"cp_gas":2275.92,"mu_gas":8.844862e-05,"k_gas":0.3213,"Pr_gas":0.6265,"gamma_gas":1.1919,"drdx":0.39351},{"idx":64,"x_m":0.324638,"r_m":0.051181,"area_ratio":2.93004,"Mach":2.2265,"P_gas_Pa":424926.71,"T_gas_K":2832.37,"T_aw_K":3440.62,"cp_gas":2273.11,"mu_gas":8.781214e-05,"k_gas":0.31831,"Pr_gas":0.6271,"gamma_gas":1.1917,"drdx":0.38863},{"idx":65,"x_m":0.330294,"r_m":0.053364,"area_ratio":3.18533,"Mach":2.28355,"P_gas_Pa":378770.95,"T_gas_K":2803.48,"T_aw_K":3436.65,"cp_gas":2270.15,"mu_gas":8.715576e-05,"k_gas":0.31524,"Pr_gas":0.6276,"gamma_gas":1.1915,"drdx":0.38326},{"idx":66,"x_m":0.336465,"r_m":0.055711,"area_ratio":3.4717,"Mach":2.34105,"P_gas_Pa":336864.92,"T_gas_K":2774.09,"T_aw_K":3432.61,"cp_gas":2267.06,"mu_gas":8.648501e-05,"k_gas":0.31212,"Pr_gas":0.6282,"gamma_gas":1.1913,"drdx":0.3774},{"idx":67,"x_m":0.343099,"r_m":0.058194,"area_ratio":3.78802,"Mach":2.39811,"P_gas_Pa":299481.55,"T_gas_K":2744.63,"T_aw_K":3428.58,"cp_gas":2263.86,"mu_gas":8.580981e-05,"k_gas":0.30898,"Pr_gas":0.6287,"gamma_gas":1.1911,"drdx":0.37111},{"idx":68,"x_m":0.350096,"r_m":0.060767,"area_ratio":4.13046,"Mach":2.45372,"P_gas_Pa":266745.12,"T_gas_K":2715.62,"T_aw_K":3424.62,"cp_gas":2260.63,"mu_gas":8.514228e-05,"k_gas":0.30588,"Pr_gas":0.6292,"gamma_gas":1.191,"drdx":0.36447},{"idx":69,"x_m":0.357341,"r_m":0.063383,"area_ratio":4.49371,"Mach":2.50704,"P_gas_Pa":238503.14,"T_gas_K":2687.53,"T_aw_K":3420.79,"cp_gas":2257.4,"mu_gas":8.449317e-05,"k_gas":0.30289,"Pr_gas":0.6297,"gamma_gas":1.1909,"drdx":0.3576},{"idx":70,"x_m":0.364735,"r_m":0.066001,"area_ratio":4.87258,"Mach":2.55757,"P_gas_Pa":214346.33,"T_gas_K":2660.65,"T_aw_K":3417.12,"cp_gas":2254.23,"mu_gas":8.386951e-05,"k_gas":0.30002,"Pr_gas":0.6302,"gamma_gas":1.1908,"drdx":0.35058},{"idx":71,"x_m":0.372207,"r_m":0.068594,"area_ratio":5.26298,"Mach":2.60513,"P_gas_Pa":193729.55,"T_gas_K":2635.08,"T_aw_K":3413.64,"cp_gas":2251.13,"mu_gas":8.327429e-05,"k_gas":0.29729,"Pr_gas":0.6306,"gamma_gas":1.1907,"drdx":0.34349},{"idx":72,"x_m":0.379717,"r_m":0.071147,"area_ratio":5.66202,"Mach":2.64982,"P_gas_Pa":176092.68,"T_gas_K":2610.84,"T_aw_K":3410.34,"cp_gas":2248.12,"mu_gas":8.270771e-05,"k_gas":0.2947,"Pr_gas":0.6309,"gamma_gas":1.1907,"drdx":0.33636},{"idx":73,"x_m":0.387244,"r_m":0.073652,"area_ratio":6.06771,"Mach":2.69182,"P_gas_Pa":160931.19,"T_gas_K":2587.83,"T_aw_K":3407.21,"cp_gas":2245.18,"mu_gas":8.216843e-05,"k_gas":0.29224,"Pr_gas":0.6313,"gamma_gas":1.1907,"drdx":0.32922},{"idx":74,"x_m":0.394777,"r_m":0.076105,"area_ratio":6.47867,"Mach":2.73134,"P_gas_Pa":147820.24,"T_gas_K":2565.98,"T_aw_K":3404.23,"cp_gas":2242.33,"mu_gas":8.165457e-05,"k_gas":0.28991,"Pr_gas":0.6316,"gamma_gas":1.1907,"drdx":0.32208},{"idx":75,"x_m":0.402313,"r_m":0.078505,"area_ratio":6.89377,"Mach":2.76861,"P_gas_Pa":136413.18,"T_gas_K":2545.19,"T_aw_K":3401.4,"cp_gas":2239.56,"mu_gas":8.116418e-05,"k_gas":0.28769,"Pr_gas":0.6318,"gamma_gas":1.1907,"drdx":0.31492},{"idx":76,"x_m":0.40985,"r_m":0.080852,"area_ratio":7.31205,"Mach":2.80383,"P_gas_Pa":126430.31,"T_gas_K":2525.37,"T_aw_K":3398.7,"cp_gas":2236.85,"mu_gas":8.069544e-05,"k_gas":0.28558,"Pr_gas":0.6321,"gamma_gas":1.1907,"drdx":0.30777},{"idx":77,"x_m":0.417388,"r_m":0.083145,"area_ratio":7.73265,"Mach":2.83718,"P_gas_Pa":117646.03,"T_gas_K":2506.44,"T_aw_K":3396.11,"cp_gas":2234.22,"mu_gas":8.024678e-05,"k_gas":0.28356,"Pr_gas":0.6323,"gamma_gas":1.1908,"drdx":0.30062},{"idx":78,"x_m":0.424925,"r_m":0.085384,"area_ratio":8.15471,"Mach":2.8688,"P_gas_Pa":109877.53,"T_gas_K":2488.35,"T_aw_K":3393.64,"cp_gas":2231.66,"mu_gas":7.98168e-05,"k_gas":0.28164,"Pr_gas":0.6325,"gamma_gas":1.1908,"drdx":0.29347},{"idx":79,"x_m":0.432463,"r_m":0.087569,"area_ratio":8.57742,"Mach":2.89882,"P_gas_Pa":102975.67,"T_gas_K":2471.04,"T_aw_K":3391.27,"cp_gas":2229.16,"mu_gas":7.940435e-05,"k_gas":0.27979,"Pr_gas":0.6326,"gamma_gas":1.1909,"drdx":0.28632},{"idx":80,"x_m":0.44,"r_m":0.0897,"area_ratio":9.0,"Mach":2.92738,"P_gas_Pa":96817.89,"T_gas_K":2454.46,"T_aw_K":3388.99,"cp_gas":2226.72,"mu_gas":7.900839e-05,"k_gas":0.27803,"Pr_gas":0.6328,"gamma_gas":1.191,"drdx":0.27917}]}};
+const METHANE_PROPS = {"fluid":"Methane (CoolProp Setzmann-Wagner 1991 NIST reference EoS)","T_crit_K":190.564,"P_crit_bar":45.992,"P_bar":[25.0,40.0,50.0,55.0,62.0,70.0,80.0,95.0,115.0,140.0,160.0,175.0],"T_K":[98.0,104.0,110.0,118.0,126.0,135.0,145.0,155.0,165.0,173.0,180.0,185.0,189.0,192.0,195.0,198.0,202.0,206.0,210.0,215.0,220.0,226.0,233.0,240.0,250.0,262.0,276.0,295.0,320.0,350.0,385.0,425.0,475.0,535.0,605.0,680.0,760.0],"rho_kg_m3":[[443.428,435.293,426.939,415.389,403.26,388.72,371.038,350.939,326.643,41.565,36.782,34.367,32.773,31.719,30.763,29.889,28.828,27.869,26.994,25.999,25.096,24.115,23.087,22.163,20.989,19.762,18.527,17.108,15.574,14.089,12.7,11.43,10.174,8.999,7.937,7.051,6.303],[444.49,436.465,428.238,416.895,405.029,390.885,373.848,354.81,332.581,310.698,285.085,255.532,73.528,66.84,62.238,58.7,54.969,51.962,49.446,46.791,44.535,42.216,39.908,37.924,35.506,33.083,30.732,28.123,25.391,22.819,20.466,18.351,16.286,14.374,12.661,11.238,10.042],[445.187,437.232,429.087,417.874,406.173,392.273,375.622,357.191,336.043,315.901,293.958,273.259,249.201,214.278,114.942,94.777,82.593,75.101,69.687,64.532,60.479,56.552,52.838,49.769,46.159,42.66,39.359,35.784,32.124,28.743,25.694,22.983,20.358,17.945,15.792,14.01,12.516],[445.532,437.611,429.506,418.356,406.735,392.951,376.483,358.331,337.659,318.226,297.565,278.969,259.459,238.829,202.551,136.666,104.404,90.942,82.533,75.17,69.698,64.602,59.929,56.158,51.809,47.67,43.822,39.708,35.545,31.733,28.321,25.303,22.393,19.725,17.352,15.391,13.747],[446.012,438.138,430.087,419.024,407.51,393.884,377.659,359.874,339.811,321.242,302.016,285.464,269.348,254.422,235.169,207.644,155.44,122.023,105.321,92.803,84.389,77.051,70.653,65.674,60.102,54.937,50.238,45.304,40.389,35.948,32.011,28.554,25.238,22.213,19.529,17.316,15.465],[446.555,438.734,430.743,419.777,408.382,394.928,378.966,361.57,342.131,324.407,306.474,291.554,277.701,265.681,251.629,234.606,205.094,169.221,139.974,117.821,104.201,93.187,84.146,77.413,70.139,63.605,57.804,51.838,46.002,40.802,36.242,32.271,28.485,25.047,22.007,19.507,17.419],[447.227,439.47,431.552,420.702,409.45,396.201,380.548,363.599,344.853,328.02,311.358,297.894,285.828,275.785,264.643,252.1,232.546,209.215,183.434,154.31,133.246,116.246,102.893,93.382,83.511,74.962,67.593,60.199,53.119,46.918,41.549,36.917,32.534,28.575,25.09,22.231,19.847],[448.22,440.555,432.744,422.059,411.01,398.049,382.822,366.474,348.624,332.882,317.665,305.716,295.335,286.971,278.023,268.395,254.323,238.642,221.347,198.331,176.035,153.408,133.696,119.463,105.011,92.928,82.864,73.076,63.965,56.166,49.53,43.878,38.582,33.835,29.68,26.285,23.46],[449.518,441.971,434.292,423.816,413.019,400.408,385.691,370.039,353.181,338.579,324.766,314.174,305.187,298.105,290.7,282.94,271.993,260.303,247.85,231.317,214.137,193.806,172.305,154.359,134.672,117.81,103.892,90.642,78.617,68.562,60.164,53.115,46.584,40.78,35.733,31.628,28.223],[451.101,443.691,436.169,425.933,415.423,403.209,389.051,374.139,358.29,344.782,332.234,322.789,314.909,308.792,302.489,295.987,286.998,277.63,267.881,255.189,242.038,225.947,207.439,190.085,168.475,147.893,129.952,112.593,96.919,83.993,73.356,64.539,56.457,49.337,43.185,38.204,34.084],[452.337,445.031,437.626,427.57,417.271,405.343,391.583,377.182,362.005,349.196,337.421,328.645,321.386,315.795,310.072,304.212,296.183,287.903,279.377,268.393,257.099,243.274,227.097,211.359,190.578,169.261,149.474,129.554,111.256,96.135,83.746,73.535,64.228,56.07,49.049,43.38,38.7],[453.248,446.016,438.694,428.765,418.616,406.887,393.401,379.346,364.612,352.253,340.962,332.596,325.709,320.426,315.039,309.546,302.053,294.37,286.5,276.418,266.101,253.502,238.707,224.128,204.38,183.313,162.917,141.649,121.685,105.049,91.403,80.177,69.97,61.048,53.387,47.211,42.118]],"cp_J_kgK":[[3381.2,3409.9,3443.8,3498.2,3566.8,3669.2,3834.5,4101.8,4613.5,4534.1,3576.6,3264.8,3096.7,2998.6,2917.3,2848.8,2772.6,2709.7,2657.2,2602.9,2558.5,2515.3,2475.9,2445.6,2414.5,2391.6,2379.6,2382.1,2409.2,2466.9,2557.6,2680.7,2850.7,3064.7,3315.6,3577.7,3844.3],[3371.5,3398.1,3429.3,3479.0,3540.7,3631.1,3772.6,3989.5,4361.8,4939.2,6158.8,9730.1,7761.1,5803.5,4904.1,4373.2,3923.0,3623.8,3408.9,3211.9,3065.6,2933.6,2819.5,2734.5,2647.0,2577.3,2527.8,2496.3,2494.9,2531.1,2605.9,2717.3,2878.0,3084.8,3330.5,3588.9,3852.9],[3365.4,3390.6,3420.2,3466.9,3524.5,3608.0,3736.3,3927.3,4237.7,4673.3,5411.5,6574.7,9168.2,20426.4,19361.9,9156.3,6215.6,5050.9,4412.1,3923.2,3604.9,3343.4,3133.5,2985.1,2837.9,2722.7,2639.4,2579.1,2555.1,2575.2,2638.6,2741.8,2896.0,3098.1,3340.2,3596.2,3858.5],[3362.4,3387.0,3415.8,3461.1,3516.8,3597.1,3719.4,3899.1,4184.6,4569.5,5176.4,6012.2,7407.9,9940.5,19647.9,21606.2,9234.5,6443.5,5243.8,4444.7,3970.6,3604.3,3323.6,3131.5,2945.5,2802.3,2699.0,2622.5,2586.1,2597.6,2655.0,2754.0,2905.0,3104.6,3345.0,3599.8,3861.3],[3358.3,3382.0,3409.7,3453.2,3506.4,3582.4,3697.0,3862.5,4117.9,4446.7,4925.9,5507.9,6300.4,7322.8,9213.3,13189.8,16240.3,9943.2,7052.4,5452.5,4627.1,4046.6,3632.2,3362.2,3110.1,2921.3,2786.6,2685.2,2630.2,2629.1,2678.0,2771.1,2917.5,3113.7,3351.7,3604.8,3865.2],[3353.7,3376.5,3403.0,3444.5,3494.9,3566.4,3673.0,3824.2,4050.9,4330.1,4710.5,5130.2,5632.8,6182.0,6986.7,8218.1,10732.5,11987.5,9634.8,6998.9,5595.8,4667.7,4046.8,3662.5,3317.7,3067.5,2892.0,2759.2,2681.6,2665.5,2704.3,2790.5,2931.6,3124.0,3359.3,3610.5,3869.5],[3348.2,3369.8,3395.0,3434.1,3481.3,3547.6,3645.2,3780.8,3978.1,4210.3,4507.3,4809.3,5138.1,5460.9,5877.7,6424.6,7411.2,8572.7,9201.2,8312.6,6823.4,5534.5,4630.9,4080.3,3600.4,3262.4,3030.1,2854.6,2746.9,2711.2,2737.1,2814.5,2949.1,3136.8,3368.6,3617.5,3874.9],[3340.2,3360.2,3383.4,3419.3,3462.1,3521.5,3607.3,3723.7,3886.4,4068.2,4285.4,4489.4,4693.7,4878.0,5095.6,5353.3,5768.8,6259.9,6757.8,7142.0,7004.7,6303.6,5391.6,4692.5,4035.2,3564.8,3243.0,3000.1,2845.4,2779.6,2785.8,2850.1,2974.9,3155.4,3382.2,3627.7,3882.7],[3330.1,3348.2,3369.1,3401.0,3438.7,3490.1,3563.0,3659.0,3787.9,3924.7,4078.4,4213.6,4340.7,4449.0,4569.6,4703.7,4904.6,5129.0,5367.3,5646.6,5830.6,5832.8,5544.9,5098.6,4476.0,3923.8,3511.6,3188.1,2973.4,2868.3,2848.9,2896.1,3008.1,3179.6,3399.8,3641.0,3892.9],[3318.4,3334.2,3352.5,3380.2,3412.3,3455.5,3515.4,3592.0,3691.1,3791.5,3898.7,3988.4,4069.0,4135.0,4206.0,4281.9,4390.5,4506.5,4627.2,4777.0,4909.7,5014.4,5022.3,4904.7,4596.0,4172.8,3761.5,3388.6,3118.4,2971.5,2923.1,2950.5,3047.6,3208.3,3420.9,3656.8,3905.1],[3309.7,3323.9,3340.3,3365.0,3393.3,3430.9,3482.3,3546.8,3628.4,3708.7,3792.2,3860.1,3919.8,3967.8,4018.5,4071.8,4146.5,4224.6,4304.6,4403.8,4496.0,4584.4,4634.9,4613.4,4469.9,4197.4,3863.0,3504.5,3215.2,3044.8,2977.4,2991.0,3077.3,3230.0,3436.9,3668.9,3914.4],[3303.5,3316.6,3331.7,3354.3,3380.1,3414.0,3459.8,3516.8,3587.7,3656.5,3726.7,3783.0,3831.9,3870.7,3911.4,3953.8,4012.5,4073.2,4134.9,4211.2,4282.8,4355.5,4408.8,4415.4,4339.9,4153.4,3886.9,3562.2,3274.2,3093.1,3014.7,3019.3,3098.3,3245.6,3448.4,3677.7,3921.2]],"mu_uPa_s":[[168.1961,143.4673,124.6586,105.2418,90.0063,76.1592,63.5409,52.8676,43.34,7.4507,7.6232,7.7707,7.8955,7.9915,8.089,8.1875,8.32,8.4534,8.5872,8.7548,8.9225,9.1233,9.3568,9.5891,9.9184,10.3093,10.7588,11.3575,12.1253,13.0177,14.0214,15.1235,16.4412,17.9459,19.6121,21.308,23.0322],[171.2503,145.9782,126.8447,107.17,91.7903,77.867,65.2496,54.6803,45.4434,38.537,32.2964,26.7349,9.3797,9.2152,9.1528,9.1392,9.1634,9.2167,9.2884,9.3949,9.5141,9.6683,9.8581,10.055,10.3436,10.6959,11.1098,11.6705,12.3998,13.2567,14.2283,15.3016,16.591,18.0696,19.7124,21.389,23.0973],[173.3066,147.66,128.3031,108.4502,92.9689,78.9878,66.3592,55.8361,46.7329,40.0706,34.3519,30.0017,25.8507,21.022,11.9833,10.881,10.4002,10.2015,10.1174,10.0948,10.1247,10.2016,10.3263,10.4746,10.7113,11.0183,11.3935,11.9158,12.609,13.4348,14.3797,15.4302,16.6981,18.1573,19.7831,21.4461,23.1431],[174.341,148.5034,129.0327,109.089,93.5553,79.5433,66.9061,56.4004,47.3513,40.7828,35.2378,31.1651,27.5813,24.3679,19.751,13.6697,11.6284,11.019,10.7416,10.5835,10.5302,10.5414,10.6144,10.7261,10.926,11.2023,11.5522,12.0505,12.722,13.5297,14.4596,15.4975,16.7537,18.2027,19.8197,21.4755,23.1667],[175.7964,149.6873,130.0549,109.9818,94.3732,80.316,67.6635,57.1768,48.1918,41.732,36.3741,32.5632,29.3948,26.8367,23.9585,20.4804,15.3743,12.9594,12.0351,11.5072,11.256,11.1241,11.0924,11.1341,11.266,11.488,11.7948,12.2533,12.8898,13.6692,14.5761,15.5951,16.8341,18.268,19.8721,21.5177,23.2006],[177.4704,151.0447,131.2241,111.0003,95.3039,81.1923,68.5182,58.0463,49.1207,42.7601,37.5622,33.9516,31.0518,28.8223,26.4943,24.0039,20.3542,16.7853,14.46,13.0602,12.3891,11.9829,11.7665,11.6923,11.7175,11.8583,12.103,12.5064,13.096,13.8385,14.7161,15.7115,16.9294,18.3451,19.9339,21.5673,23.2404],[179.5794,152.7486,132.6876,112.2712,96.4614,82.2781,69.5714,59.1091,50.2407,43.9762,38.9253,35.4835,32.7861,30.7727,28.7479,26.6922,23.8768,21.0124,18.341,15.8444,14.3711,13.412,12.837,12.5489,12.387,12.3922,12.5377,12.8558,13.3756,14.0648,14.9013,15.8643,17.0537,18.4452,20.0138,21.6314,23.2919],[182.7786,155.32,134.8877,114.1733,98.1871,83.8888,71.123,60.6592,51.8491,45.6868,40.7864,37.5058,34.9855,33.1443,31.3371,29.557,27.2176,24.918,22.6897,20.1324,18.0265,16.2246,14.9349,14.1885,13.6262,13.3497,13.2967,13.4509,13.8414,14.4354,15.2004,16.1085,17.2508,18.603,20.1393,21.7319,23.3725],[187.1148,158.7801,137.8321,116.704,100.4705,86.0064,73.1454,62.6564,53.8853,47.8068,43.029,39.8733,37.482,35.7582,34.0892,32.4715,30.3894,28.3902,26.4769,24.2264,22.1804,20.0813,18.192,16.8597,15.6664,14.9042,14.5031,14.3741,14.547,14.9859,15.6381,16.4617,17.533,18.8274,20.317,21.8739,23.4864],[192.6571,163.161,141.5341,119.8625,103.3017,88.6124,75.6105,65.0608,56.295,50.2673,45.5715,42.4988,40.1904,38.5396,36.9534,35.4285,33.4863,31.6437,29.8978,27.8515,25.9621,23.9199,21.8803,20.2268,18.4837,17.1443,16.2589,15.7085,15.5521,15.758,16.2435,16.9448,17.9155,19.1294,20.5549,22.0636,23.6386],[197.1961,166.7144,144.5162,122.3885,105.552,90.6696,77.5404,66.9239,58.1373,52.122,47.4575,44.419,42.1454,40.5249,38.9727,37.4855,35.5986,33.8163,32.1343,30.1682,28.3512,26.3682,24.3332,22.6044,20.6485,18.9921,17.7685,16.878,16.4355,16.4332,16.7693,17.3617,18.2435,19.3871,20.7574,22.2249,23.768],[200.6659,169.4104,146.7665,124.2841,107.2329,92.1988,78.9666,68.2915,59.4783,53.4604,48.806,45.7815,43.5228,41.9157,40.3786,38.9082,37.0459,35.2903,33.6364,31.7056,29.9214,27.9686,25.9461,24.1963,22.1534,20.3369,18.911,17.7876,17.1314,16.9668,17.1845,17.69,18.5012,19.5891,20.916,22.351,23.8692]],"k_W_mK":[[0.20454,0.19678,0.18871,0.17765,0.16639,0.15361,0.13929,0.12472,0.10945,0.02616,0.02528,0.0252,0.02537,0.02533,0.02531,0.0254,0.0256,0.02586,0.02616,0.02657,0.02701,0.02756,0.02825,0.02897,0.03004,0.0314,0.03306,0.03544,0.03881,0.04318,0.0487,0.0555,0.06463,0.07633,0.09074,0.10684,0.12452],[0.20594,0.19827,0.1903,0.17938,0.16829,0.15573,0.14174,0.12767,0.11326,0.10109,0.08931,0.07948,0.03888,0.0349,0.03258,0.0314,0.03054,0.0301,0.0299,0.02985,0.02994,0.03019,0.0306,0.0311,0.03194,0.03308,0.03456,0.03676,0.03995,0.04416,0.04955,0.05624,0.06528,0.07689,0.09122,0.10726,0.1249],[0.20687,0.19926,0.19135,0.18052,0.16953,0.15711,0.14332,0.12952,0.11557,0.10404,0.09339,0.08528,0.07903,0.07663,0.05794,0.04395,0.03821,0.03568,0.03431,0.03337,0.03289,0.03267,0.03271,0.03295,0.03351,0.03443,0.03572,0.03775,0.04078,0.04487,0.05016,0.05677,0.06573,0.07727,0.09155,0.10755,0.12515],[0.20733,0.19975,0.19187,0.18108,0.17014,0.15778,0.14409,0.13042,0.11667,0.1054,0.09515,0.08752,0.08163,0.07719,0.07336,0.06316,0.04608,0.04041,0.03766,0.03583,0.03484,0.03423,0.03399,0.03403,0.03441,0.03518,0.03636,0.03828,0.04122,0.04524,0.05047,0.05704,0.06596,0.07747,0.09172,0.1077,0.12528],[0.20797,0.20043,0.19259,0.18187,0.17099,0.15872,0.14515,0.13165,0.11815,0.10721,0.0974,0.09027,0.08478,0.08052,0.07547,0.07089,0.06282,0.05079,0.04441,0.04041,0.03828,0.03688,0.03608,0.03577,0.03582,0.03634,0.03732,0.03907,0.04187,0.04578,0.05092,0.05742,0.06628,0.07775,0.09196,0.1079,0.12546],[0.2087,0.20121,0.19341,0.18275,0.17195,0.15978,0.14634,0.13302,0.11977,0.10914,0.09975,0.09302,0.08786,0.08388,0.07931,0.0748,0.069,0.06256,0.05466,0.04749,0.04342,0.04068,0.03897,0.03811,0.03766,0.03781,0.03852,0.04004,0.04265,0.04642,0.05146,0.05788,0.06667,0.07807,0.09224,0.10814,0.12567],[0.20961,0.20217,0.19443,0.18385,0.17314,0.16108,0.14779,0.13468,0.12172,0.11141,0.10242,0.09606,0.0912,0.08748,0.08336,0.07931,0.07397,0.06882,0.06367,0.05693,0.05117,0.04654,0.04337,0.04158,0.04032,0.03988,0.04018,0.04135,0.0437,0.04726,0.05215,0.05846,0.06716,0.07848,0.09259,0.10845,0.12593],[0.21096,0.20359,0.19594,0.18548,0.17489,0.16299,0.14992,0.13707,0.12448,0.11457,0.10603,0.10006,0.09551,0.09207,0.08838,0.08477,0.08004,0.07545,0.07106,0.06588,0.061,0.05571,0.05095,0.04772,0.04501,0.04348,0.043,0.04354,0.0454,0.04862,0.05326,0.05938,0.06792,0.07912,0.09312,0.10891,0.12634],[0.21273,0.20547,0.19792,0.1876,0.17717,0.16547,0.15265,0.14012,0.12792,0.11842,0.11032,0.10472,0.10043,0.09723,0.09389,0.09063,0.08639,0.08228,0.07833,0.07368,0.06938,0.06473,0.05998,0.05604,0.05192,0.04895,0.04729,0.04683,0.0479,0.05057,0.05483,0.06066,0.06898,0.08,0.09386,0.10954,0.12688],[0.21492,0.20778,0.20035,0.1902,0.17995,0.16847,0.15592,0.14372,0.13192,0.12281,0.11511,0.1098,0.10575,0.10274,0.09966,0.09666,0.09278,0.08903,0.08542,0.08114,0.07715,0.07278,0.06827,0.0644,0.05988,0.05592,0.05307,0.05134,0.05134,0.05324,0.05694,0.06238,0.07037,0.08114,0.09481,0.11035,0.12759],[0.21665,0.2096,0.20226,0.19224,0.18212,0.17079,0.15845,0.14647,0.13493,0.12606,0.1186,0.11347,0.10955,0.10664,0.10371,0.10085,0.09716,0.09359,0.09016,0.08608,0.08225,0.07803,0.07362,0.06978,0.06521,0.06099,0.05758,0.05506,0.05425,0.0555,0.05872,0.06382,0.07153,0.08209,0.0956,0.11101,0.12816],[0.21793,0.21094,0.20368,0.19374,0.18371,0.1725,0.16029,0.14846,0.13709,0.12838,0.12106,0.11605,0.1122,0.10936,0.10651,0.10373,0.10014,0.09668,0.09335,0.08939,0.08566,0.08152,0.07717,0.07334,0.06874,0.06441,0.06077,0.05782,0.05647,0.05724,0.0601,0.06493,0.07243,0.08282,0.0962,0.11152,0.12859]],"h_J_kg":[[-43174.2,-22803.6,-2245.1,25515.3,53764.1,86301.4,123761.4,163323.1,206573.5,553883.5,581664.4,598704.6,611410.5,620548.6,629418.9,638065.3,649302.9,660263.6,670994.4,684140.0,697039.8,712256.2,729719.5,746940.1,771230.4,800053.7,833436.0,878642.5,938486.4,1011572.3,1099442.7,1204155.3,1342388.3,1519823.6,1743153.3,2001713.5,2298692.2],[-40788.1,-20481.6,-1.5,27625.0,55694.2,87947.1,124920.4,163646.6,205213.4,242143.8,280238.9,317342.3,536484.6,556368.1,572292.9,586149.4,602673.1,617730.8,631774.8,648300.7,663977.6,681955.9,702071.2,721496.1,748376.0,779690.8,815393.9,863069.8,925383.4,1000691.4,1090509.6,1196904.7,1336717.8,1515558.6,1740098.6,1999625.9,2297389.2],[-39192.3,-18926.6,1503.7,29046.2,57003.7,89082.4,125765.1,164014.4,204699.5,240174.4,275152.6,304712.3,335159.6,373341.0,490125.0,528178.3,557800.4,580062.4,598881.6,619622.4,638392.3,659188.2,681812.2,703199.5,732264.4,765576.5,803061.4,852562.3,916639.9,993492.2,1084636.8,1192161.4,1333024.3,1512792.4,1738127.1,1998287.9,2296564.4],[-38393.0,-18147.1,2259.1,29761.0,57664.8,89660.5,126206.8,164237.2,204533.9,239413.4,273296.6,301036.4,327504.0,352924.8,393351.0,471469.5,525752.7,556165.6,579275.1,603299.1,624248.5,646894.4,671074.9,693628.8,723946.9,758367.8,796816.0,847281.6,912273.7,989914.3,1081728.4,1189818.7,1331204.6,1511432.8,1737161.0,1997635.0,2296165.2],[-37272.4,-17053.7,3319.6,30766.1,58597.1,90481.0,126845.3,164588.3,204389.4,238543.2,271195.3,297154.8,320627.3,340925.5,365407.6,398265.6,462241.7,513767.7,546942.9,577698.4,602706.2,628578.9,655341.2,679760.7,712024.9,748123.3,787999.1,839870.0,906174.8,984934.1,1077690.8,1186572.9,1328688.1,1509556.0,1735830.5,1996739.0,2295621.0],[-35989.5,-15801.1,4535.7,31920.9,59671.9,91433.8,127601.8,165040.7,204333.4,237778.4,269318.4,293848.8,315308.3,332981.9,352653.1,375327.0,412954.3,459706.3,503519.6,544439.4,575573.9,606095.9,636405.0,663291.4,698047.7,736232.7,777843.8,831390.6,899235.2,979290.3,1073128.7,1182914.1,1325857.2,1507449.6,1734341.5,1995740.7,2295019.8],[-34382.8,-14230.9,6061.6,33373.3,61028.6,92646.0,128584.5,165675.1,204404.3,237100.3,267545.2,290796.3,310659.0,326537.7,343517.9,361933.9,389504.8,421487.5,457388.9,501827.9,539588.0,576358.5,611657.5,642001.2,680190.6,721188.8,765093.3,820816.1,890629.0,972319.8,1067511.7,1178420.0,1322388.3,1504875.0,1732527.9,1994531.5,2294299.7],[-31966.5,-11867.2,8362.1,35569.1,63089.4,94505.0,130128.4,166752.6,204755.3,236535.8,265734.4,287650.8,306002.8,320352.8,335304.0,350966.5,373182.3,397220.6,423275.6,458202.2,493800.5,533892.1,574739.6,609896.8,653262.8,698612.8,746066.4,805128.6,877928.5,962075.7,1059283.5,1171854.5,1317334.6,1501136.5,1729907.1,1992797.8,2293284.0],[-28733.9,-8700.7,11449.7,38526.7,65881.0,97052.1,132301.6,168388.5,205590.2,236417.1,264406.4,285126.4,302228.9,315410.5,328935.1,342841.6,362049.8,382109.9,403100.8,430657.4,459408.0,494528.3,534497.7,571788.6,619564.0,669742.2,721556.8,784890.1,861564.2,948904.6,1048728.6,1163452.4,1310886.1,1496386.0,1726599.1,1990635.2,2292049.2],[-24677.0,-4720.4,15338.8,42267.0,69433.7,100332.6,135175.1,170695.7,207089.6,237005.5,263909.3,283622.0,299733.9,312038.7,324548.9,337279.4,354621.5,372413.4,390679.9,414193.5,438421.9,468232.8,503439.3,538249.0,585843.3,638434.7,693831.9,761457.4,842404.3,933413.5,1036297.6,1153561.3,1303311.0,1490830.4,1722763.8,1988169.4,2290695.2],[-21419.6,-1520.1,18471.6,45290.5,72320.8,103024.5,137580.8,172713.7,208573.7,237912.1,264157.6,283285.3,298843.7,310674.5,322653.3,334788.1,351223.4,367964.5,385022.4,406794.7,429048.9,456306.2,488612.8,521024.7,566535.0,618599.6,674984.6,744765.7,828395.1,921938.8,1027031.8,1146170.5,1297652.5,1486695.5,1719934.6,1986384.4,2289760.8],[-18970.3,888.7,20832.6,47574.7,74509.7,105078.3,139439.3,174312.2,209822.1,238791.3,264626.8,283398.9,298627.6,310181.0,321853.8,333651.1,349582.9,365753.9,382170.1,403036.4,424274.3,450198.9,480897.8,511812.0,555665.7,606700.0,662994.6,733630.0,818765.4,913924.8,1020506.6,1140945.1,1293647.7,1483775.8,1717951.5,1985153.8,2289145.5]]};
+const SEARCH_DATA = {"version":"v2.1","total_designs":2613,"printable_designs":2254,"valid_designs":1746,"under_700_valid":1578,"team_best":{"design_id":"PL043","peak_Tw_C":514.88,"throat_Tw_C":386.36,"T_out_C":278.55,"dp_bar":9.378,"params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},"family_champions":{"straight":{"design_id":"PL005","family":"straight","inlet_position":"nozzle_exit","n_channels":112,"peak_Tw_C":539.89,"throat_Tw_C":453.99,"T_out_C":273.61,"dp_bar":9.628,"min_rib_mm":0.72,"max_w_mm":3.32,"max_overhang_deg":29.87,"params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.72,"rib_flare":0.72,"h_throat_mm":3.93,"h_chamber_mm":2.44,"h_exit_mm":3.53,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.1}},"spiral":{"design_id":"PL043","family":"spiral","inlet_position":"nozzle_exit","n_channels":112,"peak_Tw_C":514.88,"throat_Tw_C":386.36,"T_out_C":278.55,"dp_bar":9.378,"min_rib_mm":0.75,"max_w_mm":3.321,"max_overhang_deg":32.12,"params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},"branching":{"design_id":"PL077","family":"branching","inlet_position":"nozzle_exit","n_channels":68,"peak_Tw_C":542.95,"throat_Tw_C":467.49,"T_out_C":269.94,"dp_bar":8.977,"min_rib_mm":0.72,"max_w_mm":4.351,"max_overhang_deg":35.69,"params":{"family":"branching","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":68,"t_wall_mm":0.8,"rib_throat_mm":0.72,"rib_flare":0.41,"h_throat_mm":3.16,"h_chamber_mm":3.29,"h_exit_mm":3.15,"helix_throat_deg":34.9,"helix_end_deg":16.9,"x_twist_m":0.227,"w_twist_m":0.085,"branch_noz_mult":1.5,"branch_ch_mult":2.0,"x_split_noz_m":0.355,"x_split_ch_m":0.189}},"lattice":{"design_id":"PL122","family":"lattice","inlet_position":"nozzle_exit","n_channels":74,"peak_Tw_C":577.02,"throat_Tw_C":471.19,"T_out_C":257.45,"dp_bar":9.563,"min_rib_mm":0.88,"max_w_mm":5.946,"max_overhang_deg":37.03,"params":{"family":"lattice","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":74,"t_wall_mm":0.8,"rib_throat_mm":0.88,"rib_flare":0.34,"h_throat_mm":4.95,"h_chamber_mm":4.17,"h_exit_mm":5.78,"helix_throat_deg":30.8,"helix_end_deg":14.8,"x_twist_m":0.076,"w_twist_m":0.168}}},"generations":[{"gen":0,"design_id":"D000","label":"Gen 0: Coarse 44-channel straight baseline","story":"44 uniform straight channels: inner wall hits 909 C (over 700 C limit) and exit roof span (5.5 mm) fails LPBF print rule.","peak_Tw_C":909.05,"throat_Tw_C":676.11,"dp_bar":2.547,"valid":false,"printable":false,"refusal_reason":"max_width 9.75 > 4.80 mm roof span","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":44,"t_wall_mm":1.1,"rib_throat_mm":1.4,"rib_flare":0.65,"h_throat_mm":3.4,"h_chamber_mm":3.6,"h_exit_mm":3.8,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"gen":1,"design_id":"ST0048","label":"Gen 1: Straight ST0048 (116 ch)","story":"Straight 116 channels (nozzle exit), heights 3.07/3.64/3.05 mm, twist 0.0 deg: peak wall 580.2 C at 7.51 bar.","peak_Tw_C":580.21,"throat_Tw_C":453.46,"dp_bar":7.508,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":116,"t_wall_mm":0.93,"rib_throat_mm":0.71,"rib_flare":0.69,"h_throat_mm":3.64,"h_chamber_mm":3.07,"h_exit_mm":3.05,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.1}},{"gen":2,"design_id":"ST0106","label":"Gen 2: Straight ST0106 (116 ch)","story":"Straight 116 channels (nozzle exit), heights 2.85/3.64/3.23 mm, twist 0.0 deg: peak wall 565.9 C at 8.46 bar.","peak_Tw_C":565.92,"throat_Tw_C":452.88,"dp_bar":8.462,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":116,"t_wall_mm":0.93,"rib_throat_mm":0.71,"rib_flare":0.72,"h_throat_mm":3.64,"h_chamber_mm":2.85,"h_exit_mm":3.23,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.1}},{"gen":3,"design_id":"BR0147","label":"Gen 3: Branching BR0147 (64 ch)","story":"Branching 64 channels (nozzle exit), heights 3.19/2.95/3.33 mm, twist 33.6 deg: peak wall 558.5 C at 9.20 bar.","peak_Tw_C":558.53,"throat_Tw_C":485.13,"dp_bar":9.203,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"branching","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":64,"t_wall_mm":0.95,"rib_throat_mm":0.82,"rib_flare":0.34,"h_throat_mm":2.95,"h_chamber_mm":3.19,"h_exit_mm":3.33,"helix_throat_deg":33.6,"helix_end_deg":17.0,"x_twist_m":0.216,"w_twist_m":0.075,"branch_noz_mult":1.5,"branch_ch_mult":2.0,"x_split_noz_m":0.345,"x_split_ch_m":0.181}},{"gen":4,"design_id":"BR0175","label":"Gen 4: Branching BR0175 (68 ch)","story":"Branching 68 channels (nozzle exit), heights 3.51/2.98/3.28 mm, twist 33.0 deg: peak wall 552.4 C at 8.90 bar.","peak_Tw_C":552.35,"throat_Tw_C":480.86,"dp_bar":8.9,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"branching","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":68,"t_wall_mm":0.95,"rib_throat_mm":0.79,"rib_flare":0.41,"h_throat_mm":2.98,"h_chamber_mm":3.51,"h_exit_mm":3.28,"helix_throat_deg":33.0,"helix_end_deg":14.1,"x_twist_m":0.222,"w_twist_m":0.073,"branch_noz_mult":1.5,"branch_ch_mult":2.0,"x_split_noz_m":0.34,"x_split_ch_m":0.198}},{"gen":5,"design_id":"ST0232","label":"Gen 5: Straight ST0232 (112 ch)","story":"Straight 112 channels (nozzle exit), heights 2.53/3.66/3.26 mm, twist 0.0 deg: peak wall 549.6 C at 9.85 bar.","peak_Tw_C":549.58,"throat_Tw_C":458.19,"dp_bar":9.846,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.91,"rib_throat_mm":0.72,"rib_flare":0.76,"h_throat_mm":3.66,"h_chamber_mm":2.53,"h_exit_mm":3.26,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.1}},{"gen":6,"design_id":"SP0314","label":"Gen 6: Spiral SP0314 (108 ch)","story":"Spiral 108 channels (nozzle exit), heights 3.84/3.22/3.61 mm, twist 37.0 deg: peak wall 535.5 C at 9.55 bar.","peak_Tw_C":535.48,"throat_Tw_C":404.79,"dp_bar":9.548,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":108,"t_wall_mm":0.95,"rib_throat_mm":0.77,"rib_flare":0.46,"h_throat_mm":3.22,"h_chamber_mm":3.84,"h_exit_mm":3.61,"helix_throat_deg":37.0,"helix_end_deg":21.7,"x_twist_m":0.013,"w_twist_m":0.07}},{"gen":7,"design_id":"SP0314","label":"Gen 7: Spiral SP0314 (108 ch)","story":"Spiral 108 channels (nozzle exit), heights 3.84/3.22/3.61 mm, twist 37.0 deg: peak wall 535.5 C at 9.55 bar.","peak_Tw_C":535.48,"throat_Tw_C":404.79,"dp_bar":9.548,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":108,"t_wall_mm":0.95,"rib_throat_mm":0.77,"rib_flare":0.46,"h_throat_mm":3.22,"h_chamber_mm":3.84,"h_exit_mm":3.61,"helix_throat_deg":37.0,"helix_end_deg":21.7,"x_twist_m":0.013,"w_twist_m":0.07}},{"gen":8,"design_id":"SP0430","label":"Gen 8: Spiral SP0430 (110 ch)","story":"Spiral 110 channels (nozzle exit), heights 3.77/3.35/3.70 mm, twist 37.6 deg: peak wall 527.2 C at 9.26 bar.","peak_Tw_C":527.21,"throat_Tw_C":409.25,"dp_bar":9.259,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":110,"t_wall_mm":0.95,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.35,"h_chamber_mm":3.77,"h_exit_mm":3.7,"helix_throat_deg":37.6,"helix_end_deg":22.2,"x_twist_m":0.014,"w_twist_m":0.08}},{"gen":9,"design_id":"SP0475","label":"Gen 9: Spiral SP0475 (110 ch)","story":"Spiral 110 channels (nozzle exit), heights 3.72/3.29/3.59 mm, twist 37.3 deg: peak wall 523.5 C at 9.17 bar.","peak_Tw_C":523.52,"throat_Tw_C":411.22,"dp_bar":9.166,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":110,"t_wall_mm":0.94,"rib_throat_mm":0.74,"rib_flare":0.46,"h_throat_mm":3.29,"h_chamber_mm":3.72,"h_exit_mm":3.59,"helix_throat_deg":37.3,"helix_end_deg":20.6,"x_twist_m":0.006,"w_twist_m":0.09}},{"gen":10,"design_id":"SP0558","label":"Gen 10: Spiral SP0558 (112 ch)","story":"Spiral 112 channels (nozzle exit), heights 3.77/3.41/3.63 mm, twist 38.8 deg: peak wall 517.9 C at 9.63 bar.","peak_Tw_C":517.92,"throat_Tw_C":408.6,"dp_bar":9.631,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.95,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.41,"h_chamber_mm":3.77,"h_exit_mm":3.63,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"gen":11,"design_id":"PL043","label":"Gen 11: Spiral PL043 (112 ch)","story":"Spiral 112 channels (nozzle exit), heights 3.85/3.48/3.70 mm, twist 38.8 deg: peak wall 514.9 C at 9.38 bar.","peak_Tw_C":514.88,"throat_Tw_C":386.36,"dp_bar":9.378,"valid":true,"printable":true,"refusal_reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}}],"sample_table":[{"id":"D000","gen":0,"family":"straight","inlet":"nozzle_exit","N":44,"h_thr":3.4,"h_ch":3.6,"twist":0.0,"peak_C":909.05,"thr_C":676.11,"dp_bar":2.547,"valid":false,"printable":false,"reason":"max_width 9.75 > 4.80 mm roof span","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":44,"t_wall_mm":1.1,"rib_throat_mm":1.4,"rib_flare":0.65,"h_throat_mm":3.4,"h_chamber_mm":3.6,"h_exit_mm":3.8,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"id":"D001","gen":0,"family":"straight","inlet":"injector_end","N":84,"h_thr":2.4,"h_ch":3.8,"twist":0.0,"peak_C":849.06,"thr_C":598.72,"dp_bar":9.997,"valid":true,"printable":true,"reason":"","params":{"family":"straight","inlet_position":"injector_end","flow_direction":"coflow","n_channels":84,"t_wall_mm":0.85,"rib_throat_mm":0.75,"rib_flare":0.85,"h_throat_mm":2.4,"h_chamber_mm":3.8,"h_exit_mm":3.6,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"id":"D002","gen":1,"family":"straight","inlet":"nozzle_exit","N":88,"h_thr":2.6,"h_ch":5.1,"twist":0.0,"peak_C":761.99,"thr_C":423.95,"dp_bar":4.898,"valid":true,"printable":true,"reason":"","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":88,"t_wall_mm":0.85,"rib_throat_mm":0.74,"rib_flare":0.86,"h_throat_mm":2.6,"h_chamber_mm":5.1,"h_exit_mm":3.8,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"id":"PL043","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.48,"h_ch":3.85,"twist":38.8,"peak_C":514.88,"thr_C":386.36,"dp_bar":9.378,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL034","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.31,"h_ch":3.66,"twist":38.8,"peak_C":515.73,"thr_C":389.55,"dp_bar":9.356,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.7,"rib_flare":0.42,"h_throat_mm":3.31,"h_chamber_mm":3.66,"h_exit_mm":3.52,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL055","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.48,"h_ch":3.85,"twist":38.8,"peak_C":515.82,"thr_C":389.75,"dp_bar":9.345,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.82,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL046","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.31,"h_ch":3.66,"twist":38.8,"peak_C":516.66,"thr_C":392.86,"dp_bar":9.325,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.82,"rib_throat_mm":0.7,"rib_flare":0.42,"h_throat_mm":3.31,"h_chamber_mm":3.66,"h_exit_mm":3.52,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL039","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.41,"h_ch":3.77,"twist":38.8,"peak_C":517.24,"thr_C":389.83,"dp_bar":9.126,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.72,"rib_flare":0.42,"h_throat_mm":3.41,"h_chamber_mm":3.77,"h_exit_mm":3.63,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"SP0558","gen":10,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.41,"h_ch":3.77,"twist":38.8,"peak_C":517.92,"thr_C":408.6,"dp_bar":9.631,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.95,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.41,"h_chamber_mm":3.77,"h_exit_mm":3.63,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL068","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.41,"h_ch":3.77,"twist":38.8,"peak_C":517.92,"thr_C":408.6,"dp_bar":9.631,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.95,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.41,"h_chamber_mm":3.77,"h_exit_mm":3.63,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL051","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.41,"h_ch":3.77,"twist":38.8,"peak_C":518.19,"thr_C":393.17,"dp_bar":9.094,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.82,"rib_throat_mm":0.72,"rib_flare":0.42,"h_throat_mm":3.41,"h_chamber_mm":3.77,"h_exit_mm":3.63,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL044","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.55,"h_ch":3.92,"twist":38.8,"peak_C":518.36,"thr_C":389.49,"dp_bar":8.927,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.55,"h_chamber_mm":3.92,"h_exit_mm":3.78,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL063","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.31,"h_ch":3.66,"twist":38.8,"peak_C":518.52,"thr_C":410.19,"dp_bar":9.607,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.95,"rib_throat_mm":0.72,"rib_flare":0.42,"h_throat_mm":3.31,"h_chamber_mm":3.66,"h_exit_mm":3.52,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL056","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.55,"h_ch":3.92,"twist":38.8,"peak_C":519.31,"thr_C":392.87,"dp_bar":8.895,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.82,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.55,"h_chamber_mm":3.92,"h_exit_mm":3.78,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL040","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.48,"h_ch":3.85,"twist":38.8,"peak_C":521.52,"thr_C":393.14,"dp_bar":8.654,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.72,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL035","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.41,"h_ch":3.77,"twist":38.8,"peak_C":521.73,"thr_C":394.38,"dp_bar":8.663,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.8,"rib_throat_mm":0.7,"rib_flare":0.42,"h_throat_mm":3.41,"h_chamber_mm":3.77,"h_exit_mm":3.63,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL069","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.48,"h_ch":3.85,"twist":38.8,"peak_C":521.96,"thr_C":411.74,"dp_bar":9.133,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.95,"rib_throat_mm":0.75,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL052","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.48,"h_ch":3.85,"twist":38.8,"peak_C":522.47,"thr_C":396.47,"dp_bar":8.625,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.82,"rib_throat_mm":0.72,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"PL047","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.41,"h_ch":3.77,"twist":38.8,"peak_C":522.68,"thr_C":397.68,"dp_bar":8.633,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.82,"rib_throat_mm":0.7,"rib_flare":0.42,"h_throat_mm":3.41,"h_chamber_mm":3.77,"h_exit_mm":3.63,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"SP0551","gen":10,"family":"spiral","inlet":"nozzle_exit","N":110,"h_thr":3.29,"h_ch":3.68,"twist":37.3,"peak_C":522.74,"thr_C":411.86,"dp_bar":9.197,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":110,"t_wall_mm":0.94,"rib_throat_mm":0.74,"rib_flare":0.46,"h_throat_mm":3.29,"h_chamber_mm":3.68,"h_exit_mm":3.59,"helix_throat_deg":37.3,"helix_end_deg":20.3,"x_twist_m":0.006,"w_twist_m":0.09}},{"id":"PL058","gen":11,"family":"spiral","inlet":"nozzle_exit","N":112,"h_thr":3.31,"h_ch":3.66,"twist":38.8,"peak_C":522.77,"thr_C":414.35,"dp_bar":9.123,"valid":true,"printable":true,"reason":"","params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":112,"t_wall_mm":0.95,"rib_throat_mm":0.7,"rib_flare":0.42,"h_throat_mm":3.31,"h_chamber_mm":3.66,"h_exit_mm":3.52,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"id":"D004","gen":1,"family":"straight","inlet":"nozzle_exit","N":82,"h_thr":2.72,"h_ch":4.97,"twist":0.0,"peak_C":727.55,"thr_C":412.81,"dp_bar":5.712,"valid":false,"printable":false,"reason":"t_wall 0.78 < 0.80 mm","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":82,"t_wall_mm":0.78,"rib_throat_mm":0.91,"rib_flare":0.94,"h_throat_mm":2.72,"h_chamber_mm":4.97,"h_exit_mm":3.71,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"id":"D005","gen":1,"family":"straight","inlet":"nozzle_exit","N":116,"h_thr":1.81,"h_ch":4.3,"twist":0.0,"peak_C":629.51,"thr_C":319.08,"dp_bar":21.154,"valid":false,"printable":true,"reason":"dp 21.15 > 10.00 bar","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":116,"t_wall_mm":0.91,"rib_throat_mm":0.77,"rib_flare":0.7,"h_throat_mm":1.81,"h_chamber_mm":4.3,"h_exit_mm":3.89,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"id":"D006","gen":1,"family":"straight","inlet":"nozzle_exit","N":90,"h_thr":2.68,"h_ch":3.57,"twist":0.0,"peak_C":687.69,"thr_C":455.9,"dp_bar":5.516,"valid":false,"printable":false,"reason":"min_rib 0.67 < 0.70 mm","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":90,"t_wall_mm":0.93,"rib_throat_mm":0.67,"rib_flare":0.75,"h_throat_mm":2.68,"h_chamber_mm":3.57,"h_exit_mm":2.94,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"id":"D007","gen":1,"family":"straight","inlet":"nozzle_exit","N":88,"h_thr":2.91,"h_ch":5.12,"twist":0.0,"peak_C":771.3,"thr_C":456.21,"dp_bar":3.68,"valid":false,"printable":false,"reason":"t_wall 0.78 < 0.80 mm; min_rib 0.67 < 0.70 mm","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":88,"t_wall_mm":0.78,"rib_throat_mm":0.67,"rib_flare":0.98,"h_throat_mm":2.91,"h_chamber_mm":5.12,"h_exit_mm":3.95,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"id":"D009","gen":1,"family":"straight","inlet":"injector_end","N":108,"h_thr":2.36,"h_ch":4.97,"twist":0.0,"peak_C":765.13,"thr_C":541.75,"dp_bar":15.55,"valid":false,"printable":false,"reason":"min_rib 0.68 < 0.70 mm; dp 15.55 > 10.00 bar","params":{"family":"straight","inlet_position":"injector_end","flow_direction":"coflow","n_channels":108,"t_wall_mm":0.87,"rib_throat_mm":0.68,"rib_flare":0.99,"h_throat_mm":2.36,"h_chamber_mm":4.97,"h_exit_mm":3.36,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}},{"id":"D010","gen":1,"family":"straight","inlet":"nozzle_exit","N":98,"h_thr":2.74,"h_ch":4.55,"twist":0.0,"peak_C":654.23,"thr_C":374.78,"dp_bar":8.363,"valid":false,"printable":false,"reason":"t_wall 0.79 < 0.80 mm","params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","n_channels":98,"t_wall_mm":0.79,"rib_throat_mm":0.9,"rib_flare":0.77,"h_throat_mm":2.74,"h_chamber_mm":4.55,"h_exit_mm":4.01,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.08}}],"check1":{"source_thermal":"Ricci, Battista & Fragiacomo, Energies 2022, 15(12), 4190 (CIRA HYPROB DEMO-0A 96-channel 3D NIST-REFPROP CFD)","source_hydraulic":"Romano, Ricci & Battista, Aerotecnica Missili & Spazio 2024, Table 3 (AVIO FAST2 cold-flow experiments)","Tw_hg_max_pub_K":611.5,"Tw_hg_max_sol_K":613.21,"Tw_hg_max_err_pct":0.28,"Tw_throat_err_pct":-1.53,"Tb_out_err_pct":-0.98,"coldflow_nom_err_pct":0.77,"bartz_uncal_peak_K":815.46},"check2":{"same_agent_note":"Both calculations were written by the same agent after external helper sandboxes hit capacity limits: Calculation 1 uses a 1D analytical fin march over a lookup table, while Calculation 2 solves a 2D finite-volume CuCrZr wall-and-rib matrix slice with direct CoolProp Helmholtz EOS calls and Heun RK2 marching.","n_checked":8,"best_design_id":"PL043","best_primary_Tw_C":514.88,"best_check2_Tw_C":529.31,"best_headline_higher_Tw_C":529.31,"best_check2_ribmax_Tw_C":538.12,"best_peak_diff_C":14.43,"best_peak_diff_pct":"+1.83","best_primary_dp_bar":9.378,"best_check2_dp_bar":9.64,"mean_abs_peak_err_pct":2.39,"mean_abs_dp_err_pct":2.23,"comparisons":[{"design_id":"D002","family":"straight","inlet_position":"nozzle_exit","primary_peak_Tw_C":761.99,"check2_peak_Tw_C":779.57,"check2_ribmax_Tw_C":796.51,"peak_Tw_diff_C":17.58,"peak_Tw_err_K_pct":1.7,"primary_throat_Tw_C":423.95,"check2_throat_Tw_C":453.07,"primary_T_out_C":239.07,"check2_T_out_C":239.16,"primary_dp_bar":4.898,"check2_dp_bar":5.011,"dp_err_pct":2.31,"energy_balance_err_pct":0.0,"params":{"family":"straight","n_channels":88,"t_wall_mm":0.85,"rib_throat_mm":0.74,"rib_flare":0.86,"h_throat_mm":2.6,"h_chamber_mm":5.1,"h_exit_mm":3.8}},{"design_id":"D067","family":"spiral","inlet_position":"nozzle_exit","primary_peak_Tw_C":599.36,"check2_peak_Tw_C":611.59,"check2_ribmax_Tw_C":621.2,"peak_Tw_diff_C":12.23,"peak_Tw_err_K_pct":1.4,"primary_throat_Tw_C":410.8,"check2_throat_Tw_C":438.37,"primary_T_out_C":272.27,"check2_T_out_C":272.07,"primary_dp_bar":8.6,"check2_dp_bar":8.777,"dp_err_pct":2.06,"energy_balance_err_pct":0.0,"params":{"family":"spiral","inlet_position":"nozzle_exit","n_channels":94,"t_wall_mm":0.87,"rib_throat_mm":0.71,"rib_flare":0.88,"h_throat_mm":2.95,"h_chamber_mm":3.93,"h_exit_mm":4.34,"helix_throat_deg":25.7,"helix_end_deg":25.1,"x_twist_m":0.113,"w_twist_m":0.148}},{"design_id":"ST0463","family":"straight","inlet_position":"nozzle_exit","primary_peak_Tw_C":552.81,"check2_peak_Tw_C":573.4,"check2_ribmax_Tw_C":579.53,"peak_Tw_diff_C":20.59,"peak_Tw_err_K_pct":2.49,"primary_throat_Tw_C":482.37,"check2_throat_Tw_C":512.38,"primary_T_out_C":270.62,"check2_T_out_C":271.0,"primary_dp_bar":8.561,"check2_dp_bar":8.766,"dp_err_pct":2.39,"energy_balance_err_pct":0.0,"params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","t_wall_mm":0.95,"rib_throat_mm":0.73,"n_channels":114,"rib_flare":0.68,"h_throat_mm":4.17,"h_chamber_mm":2.56,"h_exit_mm":3.37,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.1}},{"design_id":"SP0542","family":"spiral","inlet_position":"nozzle_exit","primary_peak_Tw_C":535.0,"check2_peak_Tw_C":549.92,"check2_ribmax_Tw_C":557.91,"peak_Tw_diff_C":14.92,"peak_Tw_err_K_pct":1.85,"primary_throat_Tw_C":421.01,"check2_throat_Tw_C":443.71,"primary_T_out_C":272.32,"check2_T_out_C":272.19,"primary_dp_bar":8.181,"check2_dp_bar":8.394,"dp_err_pct":2.6,"energy_balance_err_pct":0.0,"params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","t_wall_mm":0.95,"rib_throat_mm":0.75,"n_channels":104,"rib_flare":0.42,"h_throat_mm":3.36,"h_chamber_mm":3.85,"h_exit_mm":3.52,"helix_throat_deg":38.3,"helix_end_deg":23.2,"x_twist_m":0.0,"w_twist_m":0.098}},{"design_id":"PL005","family":"straight","inlet_position":"nozzle_exit","primary_peak_Tw_C":539.89,"check2_peak_Tw_C":556.35,"check2_ribmax_Tw_C":565.22,"peak_Tw_diff_C":16.46,"peak_Tw_err_K_pct":2.02,"primary_throat_Tw_C":453.99,"check2_throat_Tw_C":486.5,"primary_T_out_C":273.61,"check2_T_out_C":273.91,"primary_dp_bar":9.628,"check2_dp_bar":9.86,"dp_err_pct":2.41,"energy_balance_err_pct":0.0,"params":{"family":"straight","inlet_position":"nozzle_exit","flow_direction":"counterflow","t_wall_mm":0.8,"rib_throat_mm":0.72,"n_channels":112,"rib_flare":0.72,"h_throat_mm":3.93,"h_chamber_mm":2.44,"h_exit_mm":3.53,"helix_throat_deg":0.0,"helix_end_deg":0.0,"x_twist_m":0.27,"w_twist_m":0.1}},{"design_id":"PL043","family":"spiral","inlet_position":"nozzle_exit","primary_peak_Tw_C":514.88,"check2_peak_Tw_C":529.31,"check2_ribmax_Tw_C":538.12,"peak_Tw_diff_C":14.43,"peak_Tw_err_K_pct":1.83,"primary_throat_Tw_C":386.36,"check2_throat_Tw_C":409.69,"primary_T_out_C":278.55,"check2_T_out_C":278.55,"primary_dp_bar":9.378,"check2_dp_bar":9.64,"dp_err_pct":2.79,"energy_balance_err_pct":0.0,"params":{"family":"spiral","inlet_position":"nozzle_exit","flow_direction":"counterflow","t_wall_mm":0.8,"rib_throat_mm":0.75,"n_channels":112,"rib_flare":0.42,"h_throat_mm":3.48,"h_chamber_mm":3.85,"h_exit_mm":3.7,"helix_throat_deg":38.8,"helix_end_deg":22.2,"x_twist_m":0.011,"w_twist_m":0.08}},{"design_id":"PL077","family":"branching","inlet_position":"nozzle_exit","primary_peak_Tw_C":542.95,"check2_peak_Tw_C":574.27,"check2_ribmax_Tw_C":589.3,"peak_Tw_diff_C":31.32,"peak_Tw_err_K_pct":3.84,"primary_throat_Tw_C":467.49,"check2_throat_Tw_C":503.19,"primary_T_out_C":269.94,"check2_T_out_C":269.06,"primary_dp_bar":8.977,"check2_dp_bar":9.119,"dp_err_pct":1.58,"energy_balance_err_pct":0.0,"params":{"family":"branching","inlet_position":"nozzle_exit","flow_direction":"counterflow","t_wall_mm":0.8,"rib_throat_mm":0.72,"n_channels":68,"rib_flare":0.41,"h_throat_mm":3.16,"h_chamber_mm":3.29,"h_exit_mm":3.15,"helix_throat_deg":34.9,"helix_end_deg":16.9,"x_twist_m":0.227,"w_twist_m":0.085,"branch_noz_mult":1.5,"branch_ch_mult":2.0,"x_split_noz_m":0.355,"x_split_ch_m":0.189}},{"design_id":"PL122","family":"lattice","inlet_position":"nozzle_exit","primary_peak_Tw_C":577.02,"check2_peak_Tw_C":610.72,"check2_ribmax_Tw_C":629.85,"peak_Tw_diff_C":33.7,"peak_Tw_err_K_pct":3.96,"primary_throat_Tw_C":471.19,"check2_throat_Tw_C":501.49,"primary_T_out_C":257.45,"check2_T_out_C":254.31,"primary_dp_bar":9.563,"check2_dp_bar":9.726,"dp_err_pct":1.7,"energy_balance_err_pct":0.0,"params":{"family":"lattice","inlet_position":"nozzle_exit","flow_direction":"counterflow","t_wall_mm":0.8,"rib_throat_mm":0.88,"n_channels":74,"rib_flare":0.34,"h_throat_mm":4.95,"h_chamber_mm":4.17,"h_exit_mm":5.78,"helix_throat_deg":30.8,"helix_end_deg":14.8,"x_twist_m":0.076,"w_twist_m":0.168}}]}};
+
+// ============================================================================
+// Exact JavaScript port of shared/solver.py (verified < 0.05% parity in Node)
+// ============================================================================
+function kCucrzr(T_K) {
+  const Tc = Math.max(100.0, Math.min(1250.0, T_K));
+  const dT = Tc - 300.0;
+  return 320.0 + 0.032 * dT - 2.8e-5 * dT * dT;
+}
+
+class MethaneTable {
+  constructor(data) {
+    this.P_bar = data.P_bar;
+    this.T_K = data.T_K;
+    this.rho = data.rho_kg_m3;
+    this.cp = data.cp_J_kgK;
+    this.mu_uPa = data.mu_uPa_s;
+    this.k = data.k_W_mK;
+    this.h = data.h_J_kg;
+    this.nP = this.P_bar.length;
+    this.nT = this.T_K.length;
+  }
+  _locate(arr, val) {
+    const n = arr.length;
+    if (val <= arr[0]) return [0, 0.0];
+    if (val >= arr[n - 1]) return [n - 2, 1.0];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (arr[mid] <= val) lo = mid; else hi = mid;
+    }
+    return [lo, (val - arr[lo]) / (arr[lo + 1] - arr[lo])];
+  }
+  propsPT(P_Pa, T_K) {
+    const pBar = Math.max(this.P_bar[0], Math.min(this.P_bar[this.nP - 1], P_Pa * 1e-5));
+    const tk = Math.max(this.T_K[0], Math.min(this.T_K[this.nT - 1], T_K));
+    const [ip, fp] = this._locate(this.P_bar, pBar);
+    const [it, ft] = this._locate(this.T_K, tk);
+    const bilerp = (grid) => {
+      const v00 = grid[ip][it], v01 = grid[ip][it + 1];
+      const v10 = grid[ip + 1][it], v11 = grid[ip + 1][it + 1];
+      const v0 = v00 + (v01 - v00) * ft;
+      const v1 = v10 + (v11 - v10) * ft;
+      return v0 + (v1 - v0) * fp;
+    };
+    const rho = bilerp(this.rho);
+    const cp = bilerp(this.cp);
+    const mu = bilerp(this.mu_uPa) * 1e-6;
+    const cond = bilerp(this.k);
+    const enth = bilerp(this.h);
+    const Pr = (cp * mu) / Math.max(1e-7, cond);
+    return { rho, cp, mu, k: cond, h: enth, Pr };
+  }
+  TFromPh(P_Pa, hTarget) {
+    const pBar = Math.max(this.P_bar[0], Math.min(this.P_bar[this.nP - 1], P_Pa * 1e-5));
+    const [ip, fp] = this._locate(this.P_bar, pBar);
+    const hLo = this.h[ip][0] + (this.h[ip + 1][0] - this.h[ip][0]) * fp;
+    if (hTarget <= hLo) return this.T_K[0];
+    const last = this.nT - 1;
+    const hHi = this.h[ip][last] + (this.h[ip + 1][last] - this.h[ip][last]) * fp;
+    if (hTarget >= hHi) {
+      const cpTop = this.cp[ip][last] + (this.cp[ip + 1][last] - this.cp[ip][last]) * fp;
+      return this.T_K[last] + (hTarget - hHi) / Math.max(1000.0, cpTop);
+    }
+    let lo = 0, hi = last;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      const hm = this.h[ip][mid] + (this.h[ip + 1][mid] - this.h[ip][mid]) * fp;
+      if (hm <= hTarget) lo = mid; else hi = mid;
+    }
+    const h0 = this.h[ip][lo] + (this.h[ip + 1][lo] - this.h[ip][lo]) * fp;
+    const h1 = this.h[ip][lo + 1] + (this.h[ip + 1][lo + 1] - this.h[ip][lo + 1]) * fp;
+    const ft = (hTarget - h0) / Math.max(1e-6, h1 - h0);
+    return this.T_K[lo] + ft * (this.T_K[lo + 1] - this.T_K[lo]);
+  }
+}
+
+const CH4_TABLE = new MethaneTable(METHANE_PROPS);
+
+function colebrookDarcyF(Re, relRough) {
+  const ReEff = Math.max(2300.0, Re);
+  const rr = Math.max(0.0, relRough);
+  let invSqrt = -1.8 * Math.log10(Math.pow(rr / 3.7, 1.11) + 6.9 / ReEff);
+  for (let i = 0; i < 3; i++) {
+    const fCurr = 1.0 / (invSqrt * invSqrt);
+    invSqrt = -2.0 * Math.log10(rr / 3.7 + 2.51 / (ReEff * Math.sqrt(fCurr)));
+  }
+  return 1.0 / (invSqrt * invSqrt);
+}
+
+function bartzHotGasHtc(st, spec, Tw_g_K) {
+  const geom = spec.geometry;
+  const op = spec.operating_point;
+  const Dt = 2.0 * geom.R_throat_m;
+  const RcurvT = 0.5 * (geom.R_throat_curv_upstream_m + geom.R_throat_curv_downstream_m);
+  const curvTerm = Math.pow(Dt / RcurvT, 0.1);
+  const Pc = op.P_chamber_Pa;
+  const cstar = spec.hot_gas.cstar_eff_m_s;
+  const T0 = 3543.0;
+
+  const M = st.Mach;
+  const gamma = st.gamma_gas;
+  const mTerm = 1.0 + 0.5 * (gamma - 1.0) * M * M;
+  const filmRatio = 0.5 * (Tw_g_K / T0) * mTerm + 0.5;
+  const sigma = Math.pow(filmRatio, -0.68) * Math.pow(mTerm, -0.12);
+
+  const h_g = (0.026 / Math.pow(Dt, 0.2))
+    * (Math.pow(st.mu_gas, 0.2) * st.cp_gas / Math.pow(st.Pr_gas, 0.6))
+    * Math.pow(Pc / cstar, 0.8)
+    * curvTerm
+    * Math.pow(1.0 / st.area_ratio, 0.9)
+    * sigma;
+
+  const epsGas = 0.07 * Math.sqrt(Math.max(0.01, st.P_gas_Pa / Pc));
+  const q_rad = epsGas * 5.670374419e-8 * Math.max(0.0, Math.pow(st.T_gas_K, 4) - Math.pow(Tw_g_K, 4));
+  return [h_g, q_rad];
+}
+
+function evalChannelGeometryAtStation(design, st, xPrev, rPrev, spec) {
+  const L = spec.geometry.L_total_m;
+  const x_t = spec.geometry.x_throat_m;
+  const R_t = spec.geometry.R_throat_m;
+  const x = st.x_m;
+  const r = st.r_m;
+  const drdx = st.drdx;
+  const t_wall = (design.t_wall_mm !== undefined ? design.t_wall_mm : 0.90) * 1e-3;
+  const family = design.family || "spiral";
+
+  const N_base = Math.round(design.n_channels);
+  let N_eff = N_base;
+  let isSplitJunction = false;
+
+  if (family === "branching") {
+    const xSplitNoz = design.x_split_noz_m !== undefined ? design.x_split_noz_m : 0.335;
+    const xSplitCh = design.x_split_ch_m !== undefined ? design.x_split_ch_m : 0.215;
+    const nozMult = design.branch_noz_mult !== undefined ? design.branch_noz_mult : 2.0;
+    const chMult = design.branch_ch_mult !== undefined ? design.branch_ch_mult : 1.5;
+    if (x >= xSplitNoz) N_eff = Math.round(N_base * nozMult);
+    else if (x <= xSplitCh) N_eff = Math.round(N_base * chMult);
+    if ((xPrev - xSplitNoz) * (x - xSplitNoz) < 0 || (xPrev - xSplitCh) * (x - xSplitCh) < 0) {
+      isSplitJunction = true;
+    }
+  }
+
+  let betaDeg = 0.0;
+  if (family !== "straight") {
+    const bThroat = design.helix_throat_deg !== undefined ? design.helix_throat_deg : 0.0;
+    const bEnd = design.helix_end_deg !== undefined ? design.helix_end_deg : 0.0;
+    const xTwist = design.x_twist_m !== undefined ? design.x_twist_m : x_t;
+    const wTwist = Math.max(0.025, design.w_twist_m !== undefined ? design.w_twist_m : 0.075);
+    const gauss = Math.exp(-Math.pow((x - xTwist) / wTwist, 2));
+    betaDeg = bEnd + (bThroat - bEnd) * gauss;
+  }
+  const beta = (Math.max(0.0, Math.min(65.0, betaDeg)) * Math.PI) / 180.0;
+
+  const hThroat = (design.h_throat_mm !== undefined ? design.h_throat_mm : 1.80) * 1e-3;
+  const hChamber = (design.h_chamber_mm !== undefined ? design.h_chamber_mm : hThroat * 1e3 * 1.45) * 1e-3;
+  const hExit = (design.h_exit_mm !== undefined ? design.h_exit_mm : hThroat * 1e3 * 2.10) * 1e-3;
+
+  let h_ch;
+  if (x <= x_t) {
+    const u = Math.max(0.0, Math.min(1.0, (x - 0.150) / (x_t - 0.150)));
+    const s = 0.5 - 0.5 * Math.cos(Math.PI * u);
+    h_ch = hChamber + (hThroat - hChamber) * s;
+  } else {
+    const u = Math.max(0.0, Math.min(1.0, (x - x_t) / (L - x_t)));
+    const s = 0.5 - 0.5 * Math.cos(Math.PI * u);
+    h_ch = hThroat + (hExit - hThroat) * s;
+  }
+
+  const rBase = r + t_wall;
+  const pitchCirc = (2.0 * Math.PI * rBase) / N_eff;
+  const pitchNorm = pitchCirc * Math.cos(beta);
+
+  let t_rib, w_ch;
+  if (design.w_rib_constant_mm !== undefined) {
+    t_rib = design.w_rib_constant_mm * 1e-3;
+    w_ch = Math.max(1e-4, pitchNorm - t_rib);
+  } else {
+    const ribThroatMm = design.rib_throat_mm !== undefined ? design.rib_throat_mm : 0.85;
+    const ribFlare = design.rib_flare !== undefined ? design.rib_flare : 0.35;
+    t_rib = (ribThroatMm * (1.0 + ribFlare * (r / R_t - 1.0))) * 1e-3;
+    w_ch = pitchNorm - t_rib;
+  }
+
+  const dx = Math.abs(x - xPrev);
+  const dr = Math.abs(r - rPrev);
+  const dm = Math.sqrt(dx * dx + dr * dr);
+  const ds = dm / Math.max(0.15, Math.cos(beta));
+
+  const kappaHelix = Math.pow(Math.sin(beta), 2) / (rBase * (1.0 + drdx * drdx * Math.pow(Math.cos(beta), 2)));
+  const kappaMerid = (1.0 / 0.025) * Math.exp(-Math.pow((x - x_t) / 0.022, 2)) * Math.pow(Math.cos(beta), 2);
+  const kappa = Math.sqrt(kappaHelix * kappaHelix + kappaMerid * kappaMerid);
+
+  const wallTiltDeg = (Math.atan(Math.abs(drdx)) * 180.0) / Math.PI;
+  let overhangDeg;
+  if (family === "lattice") {
+    overhangDeg = Math.max(wallTiltDeg, Math.abs(45.0 - betaDeg) * 0.5 + 22.0);
+  } else {
+    overhangDeg = (Math.atan(Math.sqrt(drdx * drdx + Math.pow(Math.tan(beta) * 0.62, 2))) * 180.0) / Math.PI;
+  }
+
+  return {
+    N_eff, beta_rad: beta, beta_deg: betaDeg, t_wall, w_ch, h_ch, t_rib,
+    pitch_circ: pitchCirc, pitch_norm: pitchNorm, dm, ds, kappa,
+    overhang_deg: overhangDeg, is_split_junction: isSplitJunction
+  };
+}
+
+function solveStationEquilibrium(st, cg, P_cool, T_cool, mDotBranch, roughnessM, family, spec) {
+  const w_ch = Math.max(1e-4, cg.w_ch);
+  const h_ch = Math.max(1e-4, cg.h_ch);
+  const t_rib = Math.max(1e-4, cg.t_rib);
+  const t_wall = cg.t_wall;
+  const pitchNorm = cg.pitch_norm;
+
+  const A_ch = w_ch * h_ch;
+  const Dh = (2.0 * w_ch * h_ch) / (w_ch + h_ch);
+  const mChan = mDotBranch / cg.N_eff;
+  const G = mChan / A_ch;
+
+  const bulk = CH4_TABLE.propsPT(P_cool, T_cool);
+  const vel = G / bulk.rho;
+  const Re_b = Math.max(2350.0, (G * Dh) / bulk.mu);
+  const fDarcy = colebrookDarcyF(Re_b, roughnessM / Dh);
+  const f8 = fDarcy / 8.0;
+  const NuGn = (f8 * (Re_b - 1000.0) * bulk.Pr) / (1.0 + 12.7 * Math.sqrt(f8) * (Math.pow(bulk.Pr, 2.0 / 3.0) - 1.0));
+
+  const deanParam = Re_b * Math.pow(0.5 * Dh * cg.kappa, 2);
+  const phiCurv = deanParam > 1.0 ? Math.max(1.0, Math.min(1.42, Math.pow(deanParam, 0.05))) : 1.0;
+
+  let nuMult = 1.0, fEff = fDarcy;
+  if (family === "lattice") {
+    nuMult = 1.52;
+    fEff = fDarcy * 2.65 + 0.11;
+  } else if (family === "branching" && cg.is_split_junction) {
+    nuMult = 1.14;
+  }
+
+  let Tw_g = Math.max(T_cool + 80.0, 560.0);
+  let Tw_c = Math.max(T_cool + 40.0, 460.0);
+  let q_tot = 0, h_g = 0, h_cool = 0, eta_fin = 0;
+
+  for (let it = 0; it < 10; it++) {
+    let q_rad;
+    [h_g, q_rad] = bartzHotGasHtc(st, spec, Tw_g);
+    let propRatio = Math.pow(T_cool / Math.max(T_cool * 0.8, Tw_c), 0.55);
+    propRatio = Math.max(0.38, Math.min(1.15, propRatio));
+    const NuCool = Math.max(12.0, NuGn * phiCurv * nuMult * propRatio);
+    h_cool = (NuCool * bulk.k) / Dh;
+
+    const kw = kCucrzr(0.5 * (Tw_g + Tw_c));
+    const mFin = Math.sqrt((2.0 * h_cool) / (kw * t_rib));
+    const LFin = h_ch + 0.35 * w_ch;
+    eta_fin = Math.tanh(mFin * LFin) / Math.max(1e-6, mFin * LFin);
+    const wEff = w_ch + 2.0 * eta_fin * LFin;
+    const hCoolEff = h_cool * (wEff / pitchNorm);
+
+    const ribFrac = t_rib / pitchNorm;
+    const constriction = 1.0 + 0.18 * ribFrac * (t_wall / Math.max(1e-4, w_ch));
+    const RWall = (t_wall * constriction) / kw;
+
+    const UWallCool = 1.0 / (RWall + 1.0 / hCoolEff);
+    const Tw_g_new = (h_g * st.T_aw_K + q_rad + UWallCool * T_cool) / (h_g + UWallCool);
+    q_tot = UWallCool * (Tw_g_new - T_cool);
+    const Tw_c_new = T_cool + q_tot / hCoolEff;
+
+    Tw_g = 0.65 * Tw_g_new + 0.35 * Tw_g;
+    Tw_c = 0.65 * Tw_c_new + 0.35 * Tw_c;
+  }
+
+  return {
+    Tw_g_K: Tw_g, Tw_g_C: Tw_g - 273.15,
+    Tw_c_K: Tw_c, Tw_c_C: Tw_c - 273.15,
+    q_flux_W_m2: q_tot, h_gas: h_g, h_cool, eta_fin,
+    f_eff: fEff, Dh_m: Dh, G_flux: G, vel_m_s: vel, rho_cool: bulk.rho
+  };
+}
+
+function solveNozzleCooling(design, spec = ENGINE_SPEC) {
+  const stationsHg = spec.hot_gas.stations;
+  const nx = stationsHg.length;
+  const op = spec.operating_point;
+  const mfg = spec.manufacturing_constraints_lpbf;
+
+  const T_in = design.T_in_K !== undefined ? design.T_in_K : op.search_coolant_T_in_K;
+  const P_in = (design.P_in_bar !== undefined ? design.P_in_bar : op.search_coolant_P_in_bar) * 1e5;
+  const mDotFuel = design.m_dot_coolant_kg_s !== undefined ? design.m_dot_coolant_kg_s : op.m_dot_fuel_coolant_kg_s;
+  const roughnessM = design.roughness_m !== undefined ? design.roughness_m : spec.wall_alloy.lpbf_sand_grain_roughness_m;
+  const maxDpBar = design.max_dp_bar !== undefined ? design.max_dp_bar : op.search_max_dp_bar;
+  const family = design.family || "spiral";
+  const inletPos = design.inlet_position || "nozzle_exit";
+  const flowDir = design.flow_direction || "counterflow";
+
+  function marchSegment(indices, mBranch, PStart, TStart) {
+    let PcLoc = PStart, TcLoc = TStart;
+    let hcLoc = CH4_TABLE.propsPT(PcLoc, TcLoc).h;
+    let sCum = 0.0;
+    const segOut = {};
+
+    for (let kPos = 0; kPos < indices.length; kPos++) {
+      const idx = indices[kPos];
+      const st = stationsHg[idx];
+      const prevIdx = kPos > 0 ? indices[kPos - 1] : idx;
+      const cg = evalChannelGeometryAtStation(design, st, stationsHg[prevIdx].x_m, stationsHg[prevIdx].r_m, spec);
+      if (kPos > 0) sCum += cg.ds;
+      const eq = solveStationEquilibrium(st, cg, PcLoc, TcLoc, mBranch, roughnessM, family, spec);
+
+      segOut[idx] = {
+        idx, x_m: st.x_m, r_m: st.r_m, s_m: sCum,
+        N_eff: cg.N_eff, beta_deg: cg.beta_deg, beta_rad: cg.beta_rad,
+        w_ch_mm: cg.w_ch * 1e3, h_ch_mm: cg.h_ch * 1e3, t_rib_mm: cg.t_rib * 1e3,
+        overhang_deg: cg.overhang_deg,
+        Tw_g_C: eq.Tw_g_C, Tw_g_K: eq.Tw_g_K,
+        Tw_c_C: eq.Tw_c_C, Tc_C: TcLoc - 273.15, Tc_K: TcLoc,
+        P_cool_bar: PcLoc * 1e-5, vel_m_s: eq.vel_m_s, rho_cool: eq.rho_cool,
+        q_MW_m2: eq.q_flux_W_m2 * 1e-6, h_cool: eq.h_cool
+      };
+
+      if (kPos < indices.length - 1) {
+        const stNext = stationsHg[indices[kPos + 1]];
+        const cgStep = evalChannelGeometryAtStation(design, stNext, st.x_m, st.r_m, spec);
+        const rMid = 0.5 * (st.r_m + stNext.r_m);
+        const dQTotal = eq.q_flux_W_m2 * (2.0 * Math.PI * rMid * cgStep.dm);
+        const hNext = hcLoc + dQTotal / mBranch;
+
+        const dpFric = eq.f_eff * (cgStep.ds / eq.Dh_m) * 0.5 * (eq.G_flux * eq.G_flux) / eq.rho_cool;
+        let dpMinor = 0.0;
+        if (family === "branching" && cgStep.is_split_junction) {
+          dpMinor = 0.45 * 0.5 * (eq.G_flux * eq.G_flux) / eq.rho_cool;
+        }
+        const PEst = Math.max(15.0e5, PcLoc - dpFric - dpMinor);
+        const TNext = CH4_TABLE.TFromPh(PEst, hNext);
+        const rhoNext = CH4_TABLE.propsPT(PEst, TNext).rho;
+        const dpAcc = Math.max(0.0, (eq.G_flux * eq.G_flux) * (1.0 / rhoNext - 1.0 / eq.rho_cool));
+
+        PcLoc = Math.max(12.0e5, PcLoc - dpFric - dpMinor - dpAcc);
+        TcLoc = CH4_TABLE.TFromPh(PcLoc, hNext);
+        hcLoc = hNext;
+      }
+    }
+    return [segOut, (PStart - PcLoc) * 1e-5, TcLoc];
+  }
+
+  let stationResults = [], dpBar = 0, TOutK = 0;
+  if (inletPos === "injector_end" || flowDir === "coflow") {
+    const idxs = Array.from({ length: nx }, (_, i) => i);
+    const [seg, dp, tout] = marchSegment(idxs, mDotFuel, P_in, T_in);
+    dpBar = dp; TOutK = tout;
+    stationResults = idxs.map(i => seg[i]);
+  } else if (inletPos === "mid_bell_split") {
+    const xIn = design.x_inlet_m !== undefined ? design.x_inlet_m : 0.340;
+    let bestI = 0, bestD = 1e9;
+    for (let i = 0; i < nx; i++) {
+      const d = Math.abs(stationsHg[i].x_m - xIn);
+      if (d < bestD) { bestD = d; bestI = i; }
+    }
+    const idxIn = Math.min(nx - 3, Math.max(spec.geometry.throat_index + 3, bestI));
+    const splitFrac = design.split_upstream_frac !== undefined ? design.split_upstream_frac : 0.84;
+    const upIdxs = [];
+    for (let i = idxIn; i >= 0; i--) upIdxs.push(i);
+    const dnIdxs = [];
+    for (let i = idxIn + 1; i < nx; i++) dnIdxs.push(i);
+    const [segUp, dpUp, tUp] = marchSegment(upIdxs, mDotFuel * splitFrac, P_in, T_in);
+    const [segDn, dpDn, tDn] = marchSegment(dnIdxs, mDotFuel * (1.0 - splitFrac), P_in, T_in);
+    for (let i = 0; i < nx; i++) stationResults.push(segUp[i] || segDn[i]);
+    dpBar = Math.max(dpUp, dpDn) + 0.25;
+    TOutK = splitFrac * tUp + (1.0 - splitFrac) * tDn;
+  } else {
+    const idxs = [];
+    for (let i = nx - 1; i >= 0; i--) idxs.push(i);
+    const [seg, dp, tout] = marchSegment(idxs, mDotFuel, P_in, T_in);
+    dpBar = dp; TOutK = tout;
+    for (let i = 0; i < nx; i++) stationResults.push(seg[i]);
+  }
+
+  let peakSt = stationResults[0];
+  let minW = 1e9, maxW = -1e9, minH = 1e9, minRib = 1e9, maxOv = 0;
+  for (const s of stationResults) {
+    if (s.Tw_g_C > peakSt.Tw_g_C) peakSt = s;
+    if (s.w_ch_mm < minW) minW = s.w_ch_mm;
+    if (s.w_ch_mm > maxW) maxW = s.w_ch_mm;
+    if (s.h_ch_mm < minH) minH = s.h_ch_mm;
+    if (s.t_rib_mm < minRib) minRib = s.t_rib_mm;
+    if (s.overhang_deg > maxOv) maxOv = s.overhang_deg;
+  }
+  const throatSt = stationResults[spec.geometry.throat_index];
+  const tWallMm = design.t_wall_mm !== undefined ? design.t_wall_mm : 0.90;
+
+  const reasons = [];
+  if (!design.skip_lpbf_check) {
+    if (tWallMm < mfg.min_inner_wall_mm - 1e-6) reasons.push(`wall ${tWallMm.toFixed(2)} < ${mfg.min_inner_wall_mm.toFixed(2)} mm`);
+    if (minRib < mfg.min_rib_thickness_mm - 1e-6) reasons.push(`min rib ${minRib.toFixed(2)} < ${mfg.min_rib_thickness_mm.toFixed(2)} mm`);
+    if (minW < mfg.min_channel_width_mm - 1e-6) reasons.push(`min width ${minW.toFixed(2)} < ${mfg.min_channel_width_mm.toFixed(2)} mm`);
+    if (maxW > mfg.max_channel_width_mm + 1e-6 && family !== "lattice") reasons.push(`roof span ${maxW.toFixed(2)} > ${mfg.max_channel_width_mm.toFixed(2)} mm`);
+    if (minH < mfg.min_channel_height_mm - 1e-6) reasons.push(`min height ${minH.toFixed(2)} < ${mfg.min_channel_height_mm.toFixed(2)} mm`);
+    if (maxOv > mfg.max_overhang_deg + 1e-6) reasons.push(`overhang ${maxOv.toFixed(1)}° > ${mfg.max_overhang_deg.toFixed(1)}°`);
+  }
+  const printable = reasons.length === 0;
+  const withinDp = dpBar <= maxDpBar;
+  const valid = printable && withinDp;
+  const allReasons = reasons.slice();
+  if (!withinDp) allReasons.push(`dP ${dpBar.toFixed(2)} > ${maxDpBar.toFixed(1)} bar`);
+
+  return {
+    peak_Tw_C: Number(peakSt.Tw_g_C.toFixed(2)),
+    peak_Tw_K: Number(peakSt.Tw_g_K.toFixed(2)),
+    peak_x_m: peakSt.x_m,
+    throat_Tw_C: Number(throatSt.Tw_g_C.toFixed(2)),
+    throat_Tw_K: Number(throatSt.Tw_g_K.toFixed(2)),
+    dp_bar: Number(dpBar.toFixed(3)),
+    T_out_K: Number(TOutK.toFixed(2)),
+    T_out_C: Number((TOutK - 273.15).toFixed(2)),
+    min_w_mm: Number(minW.toFixed(3)),
+    max_w_mm: Number(maxW.toFixed(3)),
+    min_h_mm: Number(minH.toFixed(3)),
+    min_rib_mm: Number(minRib.toFixed(3)),
+    max_overhang_deg: Number(maxOv.toFixed(2)),
+    printable, within_dp: withinDp, valid,
+    under_700C: peakSt.Tw_g_C < 700.0,
+    refusal_reason: allReasons.join("; "),
+    stations: stationResults
+  };
+}
+
+window.RocketSolver = { solveNozzleCooling, ENGINE_SPEC, METHANE_PROPS, SEARCH_DATA };
+
+// ============================================================================
+// Calibrated Blackbody Heat Color Scale (Heat is the ONLY color on the page)
+// ============================================================================
+const HEAT_STOPS = [
+  [100, [22, 8, 7]],
+  [260, [58, 12, 10]],
+  [420, [118, 25, 15]],
+  [560, [189, 58, 22]],
+  [700, [242, 139, 41]],
+  [840, [252, 208, 114]],
+  [960, [255, 246, 214]]
+];
+
+function tempToRgb(tempC, lightMul = 1.0) {
+  const t = Math.max(HEAT_STOPS[0][0], Math.min(HEAT_STOPS[HEAT_STOPS.length - 1][0], tempC));
+  for (let i = 0; i < HEAT_STOPS.length - 1; i++) {
+    const [t0, c0] = HEAT_STOPS[i];
+    const [t1, c1] = HEAT_STOPS[i + 1];
+    if (t <= t1) {
+      const f = (t - t0) / (t1 - t0);
+      const r = Math.min(255, Math.round((c0[0] + (c1[0] - c0[0]) * f) * lightMul));
+      const g = Math.min(255, Math.round((c0[1] + (c1[1] - c0[1]) * f) * lightMul));
+      const b = Math.min(255, Math.round((c0[2] + (c1[2] - c0[2]) * f) * lightMul));
+      return `rgb(${r},${g},${b})`;
+    }
+  }
+  return "rgb(255,246,214)";
+}
+
+// ============================================================================
+// Application State, 3D Renderer & Channel Picking
+// ============================================================================
+const state = {
+  design: JSON.parse(JSON.stringify(SEARCH_DATA.team_best.params)),
+  solution: null,
+  yaw: -0.58,
+  pitch: 0.30,
+  zoom: 1.04,
+  cutaway: false,
+  selectedChannel: 0,
+  hoverStationIdx: null,
+  playingGen: false,
+  playTimer: null,
+  projectedRibbons: [] // populated every frame for accurate 3D channel click picking
+};
+
+const bellCanvas = document.getElementById("bellCanvas");
+const bCtx = bellCanvas.getContext("2d");
+
+function projectPoint(xAxialM, rRadM, phiRad, W, H) {
+  // Center axial coordinate around bell midpoint (0.22 m)
+  const X = xAxialM - 0.220;
+  const Y = rRadM * Math.cos(phiRad);
+  const Z = rRadM * Math.sin(phiRad);
+
+  const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+  const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+
+  // Rotate around vertical screen axis (yaw mixes X and Z)
+  const x1 = X * cy + Z * sy;
+  const y1 = Y;
+  const z1 = -X * sy + Z * cy;
+
+  // Pitch around horizontal screen axis
+  const x2 = x1;
+  const y2 = y1 * cp - z1 * sp;
+  const z2 = y1 * sp + z1 * cp;
+
+  const isNarrow = W < 640;
+  const scaleBase = (isNarrow ? Math.min(W * 0.92, H * 1.45) : Math.min(W * 1.18, H * 1.92)) * state.zoom;
+  const fov = 0.92;
+  const persp = fov / Math.max(0.28, fov - z2);
+  return {
+    sx: W * 0.50 + x2 * scaleBase * persp,
+    sy: H * (isNarrow ? 0.58 : 0.54) - y2 * scaleBase * persp,
+    depth: z2,
+    scale: scaleBase * persp
+  };
+}
+
+function renderBell3D() {
+  if (!state.solution) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = bellCanvas.getBoundingClientRect();
+  const W = Math.max(200, rect.width);
+  const H = Math.max(200, rect.height);
+  if (bellCanvas.width !== Math.round(W * dpr) || bellCanvas.height !== Math.round(H * dpr)) {
+    bellCanvas.width = Math.round(W * dpr);
+    bellCanvas.height = Math.round(H * dpr);
+  }
+  bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  bCtx.clearRect(0, 0, W, H);
+
+  const sts = state.solution.stations;
+  const nx = sts.length;
+  const N = Math.round(state.design.n_channels);
+  const fam = state.design.family || "spiral";
+
+  // Integrate azimuthal twist theta(x) along meridian
+  const thetaX = new Float64Array(nx);
+  for (let i = 1; i < nx; i++) {
+    const dx = sts[i].x_m - sts[i - 1].x_m;
+    const dr = sts[i].r_m - sts[i - 1].r_m;
+    const dm = Math.sqrt(dx * dx + dr * dr);
+    const rMid = 0.5 * (sts[i].r_m + sts[i - 1].r_m) + (state.design.t_wall_mm || 0.85) * 1e-3;
+    const tanMid = 0.5 * (Math.tan(sts[i].beta_rad) + Math.tan(sts[i - 1].beta_rad));
+    thetaX[i] = thetaX[i - 1] + (dm * tanMid) / rMid;
+  }
+
+  const drawPrimitives = [];
+
+  // 1. Inner hot-gas CuCrZr liner shell quads (subsampled every 2 axial stations x 36 circumferential slices)
+  const nPhiShell = 36;
+  const stepAx = 2;
+  for (let i = 0; i < nx - 1; i += stepAx) {
+    const i2 = Math.min(nx - 1, i + stepAx);
+    const sA = sts[i], sB = sts[i2];
+    const tMid = 0.5 * (sA.Tw_g_C + sB.Tw_g_C);
+    for (let j = 0; j < nPhiShell; j++) {
+      const phi0 = (j / nPhiShell) * Math.PI * 2;
+      const phi1 = ((j + 1) / nPhiShell) * Math.PI * 2;
+      if (state.cutaway && Math.sin(0.5 * (phi0 + phi1) + state.yaw * 0.2) > 0.15) continue;
+
+      const p00 = projectPoint(sA.x_m, sA.r_m, phi0, W, H);
+      const p10 = projectPoint(sB.x_m, sB.r_m, phi0, W, H);
+      const p11 = projectPoint(sB.x_m, sB.r_m, phi1, W, H);
+      const p01 = projectPoint(sA.x_m, sA.r_m, phi1, W, H);
+      const depth = 0.25 * (p00.depth + p10.depth + p11.depth + p01.depth);
+
+      // Subtle directional lighting from upper-front
+      const ny = Math.cos(0.5 * (phi0 + phi1));
+      const nz = Math.sin(0.5 * (phi0 + phi1));
+      const shade = 0.42 + 0.36 * Math.max(0, 0.55 * ny + 0.65 * nz);
+      drawPrimitives.push({
+        kind: "quad",
+        depth: depth - 0.004,
+        pts: [p00, p10, p11, p01],
+        fill: tempToRgb(tMid, shade * 0.68),
+        stroke: "rgba(18,20,26,0.32)"
+      });
+    }
+  }
+
+  // 2. Wound 3D Cooling Channels (draw all channels up to 96, or clean even stride if >96, always including selectedChannel!)
+  const maxDrawn = 72;
+  const stride = N <= maxDrawn ? 1 : Math.max(1, Math.round(N / maxDrawn));
+  const selectedIdx = ((state.selectedChannel % N) + N) % N;
+  state.projectedRibbons = [];
+
+  function pushChannelTrack(chanIdx, signHelix, isSecondaryBranch, xMinM, xMaxM) {
+    const basePhi = (chanIdx / N) * Math.PI * 2 + (isSecondaryBranch ? Math.PI / N : 0.0);
+    const isSel = !isSecondaryBranch && signHelix > 0 && chanIdx === selectedIdx;
+    const screenPolyline = [];
+
+    for (let i = 0; i < nx - 1; i += 2) {
+      const i2 = Math.min(nx - 1, i + 2);
+      const sA = sts[i], sB = sts[i2];
+      if (sB.x_m < xMinM || sA.x_m > xMaxM) continue;
+
+      const tWallM = (state.design.t_wall_mm || 0.85) * 1e-3;
+      const rOutA = sA.r_m + tWallM + sA.h_ch_mm * 1e-3;
+      const rOutB = sB.r_m + tWallM + sB.h_ch_mm * 1e-3;
+      const phiA = basePhi + signHelix * thetaX[i];
+      const phiB = basePhi + signHelix * thetaX[i2];
+
+      if (state.cutaway && !isSel && Math.sin(0.5 * (phiA + phiB) + state.yaw * 0.2) > 0.22) continue;
+
+      const halfAngA = Math.min(0.42 * (Math.PI / N), (0.5 * sA.w_ch_mm * 1e-3) / Math.max(0.02, rOutA));
+      const halfAngB = Math.min(0.42 * (Math.PI / N), (0.5 * sB.w_ch_mm * 1e-3) / Math.max(0.02, rOutB));
+
+      const q0 = projectPoint(sA.x_m, rOutA, phiA - halfAngA, W, H);
+      const q1 = projectPoint(sB.x_m, rOutB, phiB - halfAngB, W, H);
+      const q2 = projectPoint(sB.x_m, rOutB, phiB + halfAngB, W, H);
+      const q3 = projectPoint(sA.x_m, rOutA, phiA + halfAngA, W, H);
+      const depth = 0.25 * (q0.depth + q1.depth + q2.depth + q3.depth);
+
+      const light = 0.68 + 0.44 * Math.max(0, Math.sin(0.5 * (phiA + phiB) + state.yaw) * 0.5 + 0.5);
+      const tSeg = 0.5 * (sA.Tw_g_C + sB.Tw_g_C);
+
+      drawPrimitives.push({
+        kind: "channelQuad",
+        depth: depth + (isSel ? 0.008 : 0.0),
+        pts: [q0, q1, q2, q3],
+        fill: tempToRgb(tSeg, isSel ? 1.32 : light),
+        isSel
+      });
+
+      if (signHelix > 0 && !isSecondaryBranch && depth > -0.02) {
+        screenPolyline.push({
+          x: 0.25 * (q0.sx + q1.sx + q2.sx + q3.sx),
+          y: 0.25 * (q0.sy + q1.sy + q2.sy + q3.sy),
+          depth
+        });
+      }
+    }
+    if (screenPolyline.length > 0) {
+      state.projectedRibbons.push({ chanIdx, pts: screenPolyline });
+    }
+  }
+
+  const xSplitNoz = state.design.x_split_noz_m !== undefined ? state.design.x_split_noz_m : 0.335;
+  const xSplitCh = state.design.x_split_ch_m !== undefined ? state.design.x_split_ch_m : 0.215;
+
+  for (let c = 0; c < N; c++) {
+    if (c !== selectedIdx && c % stride !== 0) continue;
+    pushChannelTrack(c, +1, false, 0.0, 0.445);
+    if (fam === "lattice") {
+      // Counter-helical intersecting diamond family
+      pushChannelTrack(c, -1, true, 0.0, 0.445);
+    } else if (fam === "branching") {
+      // Secondary bifurcated branches in wide nozzle skirt and upstream chamber
+      pushChannelTrack(c, +1, true, xSplitNoz, 0.445);
+      if ((state.design.branch_ch_mult || 1.5) > 1.1) {
+        pushChannelTrack(c, +1, true, 0.0, xSplitCh);
+      }
+    }
+  }
+
+  // Painter's algorithm back-to-front depth sort
+  drawPrimitives.sort((a, b) => a.depth - b.depth);
+
+  for (const prim of drawPrimitives) {
+    const p = prim.pts;
+    bCtx.beginPath();
+    bCtx.moveTo(p[0].sx, p[0].sy);
+    bCtx.lineTo(p[1].sx, p[1].sy);
+    bCtx.lineTo(p[2].sx, p[2].sy);
+    bCtx.lineTo(p[3].sx, p[3].sy);
+    bCtx.closePath();
+    bCtx.fillStyle = prim.fill;
+    bCtx.fill();
+    if (prim.isSel) {
+      bCtx.strokeStyle = "rgba(255, 250, 235, 0.92)";
+      bCtx.lineWidth = 1.35;
+      bCtx.stroke();
+    } else if (prim.stroke) {
+      bCtx.strokeStyle = prim.stroke;
+      bCtx.lineWidth = 0.45;
+      bCtx.stroke();
+    }
+  }
+
+  // 3. Off-bell margin callouts with thin leader lines (never overlapping the bell or clipping on phones)
+  const narrow = W < 640;
+  bCtx.font = narrow ? "10px ui-sans-serif, -apple-system, sans-serif" : "11px ui-sans-serif, -apple-system, sans-serif";
+  const topPhi = Math.atan2(-Math.sin(state.pitch) * Math.cos(state.yaw), Math.cos(state.pitch));
+  const landmarks = [
+    { x: 0.0, r: sts[0].r_m + 0.004, phi: topPhi + Math.PI, ox: narrow ? -18 : -54, oy: narrow ? 28 : 42, align: narrow ? "left" : "right", text: narrow ? "Injector (0 mm)" : "Injector (0 mm)" },
+    { x: 0.270, r: sts[47].r_m + 0.004, phi: topPhi, ox: 0, oy: narrow ? -26 : -54, align: "center", text: "Throat (270 mm)" },
+    { x: 0.440, r: sts[nx - 1].r_m + 0.004, phi: topPhi, ox: narrow ? 10 : 46, oy: narrow ? -24 : -38, align: narrow ? "right" : "left", text: narrow ? "Exit (440 mm, inlet)" : "Nozzle Exit (440 mm, LCH4 inlet)" }
+  ];
+  for (const lm of landmarks) {
+    const anchor = projectPoint(lm.x, lm.r, lm.phi, W, H);
+    const minX = narrow ? 12 : 24;
+    const maxX = narrow ? W - 12 : W - 24;
+    const minY = narrow ? 182 : 82;
+    const maxY = narrow ? H - 86 : H - 58;
+    const lx = Math.max(minX, Math.min(maxX, anchor.sx + lm.ox));
+    const ly = Math.max(minY, Math.min(maxY, anchor.sy + lm.oy));
+    bCtx.strokeStyle = "rgba(150, 158, 172, 0.36)";
+    bCtx.lineWidth = 1;
+    bCtx.beginPath();
+    bCtx.moveTo(anchor.sx, anchor.sy);
+    bCtx.lineTo(lx, ly + (lm.oy < 0 ? 4 : -9));
+    bCtx.stroke();
+    bCtx.fillStyle = "rgba(176, 184, 198, 0.86)";
+    bCtx.textAlign = lm.align;
+    bCtx.fillText(lm.text, lx, ly);
+  }
+  bCtx.textAlign = "left";
+
+  // Peak hotspot callout dot on selected channel
+  let peakIdx = 0;
+  for (let i = 1; i < nx; i++) if (sts[i].Tw_g_C > sts[peakIdx].Tw_g_C) peakIdx = i;
+  const stP = sts[peakIdx];
+  const phiPeak = (selectedIdx / N) * Math.PI * 2 + thetaX[peakIdx];
+  const ptPeak = projectPoint(stP.x_m, stP.r_m + 0.004, phiPeak, W, H);
+  bCtx.beginPath();
+  bCtx.arc(ptPeak.sx, ptPeak.sy, 4.2, 0, Math.PI * 2);
+  bCtx.fillStyle = tempToRgb(stP.Tw_g_C, 1.35);
+  bCtx.fill();
+  bCtx.strokeStyle = "#ffffff";
+  bCtx.lineWidth = 1.4;
+  bCtx.stroke();
+}
+
+// ============================================================================
+// Synchronized Axial Profile Charts (Temperature, Pressure, Speed)
+// ============================================================================
+function drawAxialChart(canvasId, seriesList, yUnit, limitLineVal = null) {
+  const cv = document.getElementById(canvasId);
+  const ctx = cv.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = cv.getBoundingClientRect();
+  const W = Math.max(160, rect.width);
+  const H = Math.max(110, rect.height);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 38, padR = 10, padT = 10, padB = 22;
+  const pw = W - padL - padR, ph = H - padT - padB;
+
+  let yMin = 1e9, yMax = -1e9;
+  for (const s of seriesList) {
+    for (const v of s.values) {
+      if (v < yMin) yMin = v;
+      if (v > yMax) yMax = v;
+    }
+  }
+  if (limitLineVal !== null) {
+    yMax = Math.max(yMax, limitLineVal * 1.06);
+    yMin = Math.min(yMin, 0);
+  }
+  const span = Math.max(1e-3, yMax - yMin);
+  yMin -= 0.05 * span;
+  yMax += 0.07 * span;
+
+  const sts = state.solution.stations;
+  const xToPx = (xm) => padL + (xm / 0.440) * pw;
+  const yToPy = (yv) => padT + ph - ((yv - yMin) / (yMax - yMin)) * ph;
+
+  // Grid hairlines & throat marker x = 270 mm
+  ctx.strokeStyle = "#1a1e27";
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 3; g++) {
+    const py = padT + (g / 3) * ph;
+    ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+    const val = yMax - (g / 3) * (yMax - yMin);
+    ctx.fillStyle = "#677080";
+    ctx.font = "10px ui-sans-serif, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(val.toFixed(0), padL - 5, py + 3);
+  }
+
+  const xThrPx = xToPx(0.270);
+  ctx.strokeStyle = "rgba(140, 148, 164, 0.25)";
+  ctx.setLineDash([2, 3]);
+  ctx.beginPath(); ctx.moveTo(xThrPx, padT); ctx.lineTo(xThrPx, padT + ph); ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (limitLineVal !== null) {
+    const pyLim = yToPy(limitLineVal);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, pyLim); ctx.lineTo(W - padR, pyLim); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#e6e9f0";
+    ctx.textAlign = "left";
+    ctx.fillText("700 °C limit", padL + 4, Math.max(11, pyLim - 4));
+  }
+
+  for (const s of seriesList) {
+    ctx.beginPath();
+    for (let i = 0; i < sts.length; i++) {
+      const px = xToPx(sts[i].x_m);
+      const py = yToPy(s.values[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = s.width || 1.8;
+    if (s.dashed) ctx.setLineDash([3, 3]); else ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  if (state.hoverStationIdx !== null) {
+    const hi = state.hoverStationIdx;
+    const px = xToPx(sts[hi].x_m);
+    ctx.strokeStyle = "rgba(235, 239, 246, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
+  }
+
+  ctx.fillStyle = "#677080";
+  ctx.textAlign = "left";
+  ctx.fillText("0 mm", padL, H - 5);
+  ctx.textAlign = "center";
+  ctx.fillText("270 (throat)", xThrPx, H - 5);
+  ctx.textAlign = "right";
+  ctx.fillText("440 mm", W - padR, H - 5);
+}
+
+function renderAllCharts() {
+  const sts = state.solution.stations;
+  const twGas = sts.map(s => s.Tw_g_C);
+  const twCool = sts.map(s => s.Tw_c_C);
+  const tBulk = sts.map(s => s.Tc_C);
+  const pres = sts.map(s => s.P_cool_bar);
+  const vel = sts.map(s => s.vel_m_s);
+
+  drawAxialChart("chartTemp", [
+    { values: twGas, color: tempToRgb(state.solution.peak_Tw_C, 1.15), width: 2.2 },
+    { values: twCool, color: "rgba(182, 188, 198, 0.78)", width: 1.3 },
+    { values: tBulk, color: "rgba(122, 130, 142, 0.85)", width: 1.3, dashed: true }
+  ], "°C", 700.0);
+
+  drawAxialChart("chartPres", [
+    { values: pres, color: "#d6dce6", width: 1.9 }
+  ], "bar", null);
+
+  drawAxialChart("chartVel", [
+    { values: vel, color: "#c2c9d6", width: 1.9 }
+  ], "m/s", null);
+
+  const sLenMm = (Math.max(...sts.map(s => s.s_m)) * 1000).toFixed(0);
+  const N = Math.round(state.design.n_channels);
+  const cNum = (((state.selectedChannel % N) + N) % N) + 1;
+  document.getElementById("selectedChanTitle").textContent = `Clicked Channel #${cNum} of ${N} (True Length ${sLenMm} mm)`;
+  document.getElementById("chartTempSummary").textContent = `Peak ${state.solution.peak_Tw_C.toFixed(1)}° | Exit ${state.solution.T_out_C.toFixed(0)}°C`;
+  document.getElementById("chartPresSummary").textContent = `80.0 to ${(80.0 - state.solution.dp_bar).toFixed(1)} bar`;
+  document.getElementById("chartVelSummary").textContent = `Max ${Math.max(...vel).toFixed(1)} m/s`;
+}
+
+// ============================================================================
+// Sync Controls, Solve Live & Verdict Logic
+// ============================================================================
+function syncSlidersFromDesign() {
+  const d = state.design;
+  document.getElementById("ctrlFamily").value = d.family || "spiral";
+  document.getElementById("ctrlInlet").value = d.inlet_position || "nozzle_exit";
+  document.getElementById("ctrlN").value = Math.round(d.n_channels);
+  document.getElementById("ctrlTwistThroat").value = d.family === "straight" ? 0 : (d.helix_throat_deg || 0);
+  document.getElementById("ctrlTwistEnd").value = d.family === "straight" ? 0 : (d.helix_end_deg || 0);
+  document.getElementById("ctrlTwistX").value = Math.round((d.x_twist_m !== undefined ? d.x_twist_m : 0.270) * 1000);
+  document.getElementById("ctrlHThroat").value = d.h_throat_mm;
+  document.getElementById("ctrlHChamber").value = d.h_chamber_mm;
+  document.getElementById("ctrlHExit").value = d.h_exit_mm;
+  document.getElementById("ctrlWall").value = d.t_wall_mm;
+  document.getElementById("ctrlRib").value = d.rib_throat_mm;
+  document.getElementById("ctrlFlare").value = d.rib_flare;
+
+  const isStraight = d.family === "straight";
+  document.getElementById("ctrlTwistThroat").disabled = false;
+  document.getElementById("ctrlTwistEnd").disabled = isStraight;
+  document.getElementById("ctrlTwistX").disabled = isStraight;
+}
+
+function updateLabelsAndSolve() {
+  const d = state.design;
+  document.getElementById("valFamily").textContent = (d.family || "spiral").replace(/^./, c => c.toUpperCase());
+  document.getElementById("valN").textContent = `${Math.round(d.n_channels)}`;
+  document.getElementById("valTwistThroat").textContent = `${(d.family === "straight" ? 0 : (d.helix_throat_deg || 0)).toFixed(1)}°`;
+  document.getElementById("valTwistEnd").textContent = `${(d.family === "straight" ? 0 : (d.helix_end_deg || 0)).toFixed(1)}°`;
+  document.getElementById("valTwistX").textContent = `${Math.round((d.x_twist_m || 0.27) * 1000)} mm`;
+  document.getElementById("valHThroat").textContent = `${Number(d.h_throat_mm).toFixed(2)} mm`;
+  document.getElementById("valHChamber").textContent = `${Number(d.h_chamber_mm).toFixed(2)} mm`;
+  document.getElementById("valHExit").textContent = `${Number(d.h_exit_mm).toFixed(2)} mm`;
+  document.getElementById("valWall").textContent = `${Number(d.t_wall_mm).toFixed(2)} mm`;
+  document.getElementById("valRib").textContent = `${Number(d.rib_throat_mm).toFixed(2)} mm`;
+  document.getElementById("valFlare").textContent = `${Number(d.rib_flare).toFixed(2)}`;
+
+  const sol = solveNozzleCooling(d);
+  state.solution = sol;
+
+  // Update Top HUD (quote higher of Calc 1 & Calc 2 when on Team's Best and Check 2 exists)
+  const peakEl = document.getElementById("hudPeakTemp");
+  const c2 = SEARCH_DATA.check2;
+  const tb = SEARCH_DATA.team_best;
+  const isTeamBestNow = Math.abs(sol.peak_Tw_C - tb.peak_Tw_C) < 0.03 && Math.abs(sol.dp_bar - tb.dp_bar) < 0.02;
+  if (c2 && isTeamBestNow) {
+    peakEl.textContent = `${c2.best_headline_higher_Tw_C.toFixed(1)} °C`;
+    peakEl.style.color = tempToRgb(c2.best_headline_higher_Tw_C, 1.28);
+    document.getElementById("hudPeakLoc").textContent = `2D slice (${sol.peak_Tw_C.toFixed(1)} °C 1D) at x=${(sol.peak_x_m * 1000).toFixed(0)} mm`;
+  } else {
+    peakEl.textContent = `${sol.peak_Tw_C.toFixed(1)} °C`;
+    peakEl.style.color = tempToRgb(sol.peak_Tw_C, 1.28);
+    document.getElementById("hudPeakLoc").textContent = `Peak inner wall at x = ${(sol.peak_x_m * 1000).toFixed(0)} mm`;
+  }
+  document.getElementById("hudThroatTemp").textContent = `${sol.throat_Tw_C.toFixed(1)} °C`;
+  document.getElementById("hudDp").textContent = `${sol.dp_bar.toFixed(2)} bar`;
+  const deltaC = sol.peak_Tw_C - tb.peak_Tw_C;
+  const vh = document.getElementById("verdictHeadline");
+  const vd = document.getElementById("verdictDetail");
+
+  if (!sol.printable) {
+    vh.textContent = "Refused by LPBF Printability Floor";
+    vd.textContent = `Cannot be 3D printed vertically in CuCrZr: ${sol.refusal_reason}. Peak ${sol.peak_Tw_C.toFixed(1)} °C, loss ${sol.dp_bar.toFixed(2)} bar.`;
+  } else if (!sol.within_dp) {
+    vh.textContent = "Refused: Exceeds 10.0 bar Pump Budget";
+    vd.textContent = `Channel pressure loss is ${sol.dp_bar.toFixed(2)} bar (cap 10.0 bar). Widen or deepen channels, or relax helix twist.`;
+  } else if (!sol.under_700C) {
+    vh.textContent = `Overheats at ${sol.peak_Tw_C.toFixed(1)} °C (Above 700 °C Limit)`;
+    vd.textContent = `Printable at ${sol.dp_bar.toFixed(2)} bar, yet inner wall exceeds 700 °C by ${(sol.peak_Tw_C - 700).toFixed(1)} °C. Team best (${tb.design_id}) is ${tb.peak_Tw_C.toFixed(1)} °C.`;
+  } else if (deltaC < -0.15) {
+    vh.textContent = `You Beat the Team's Best by ${Math.abs(deltaC).toFixed(2)} °C!`;
+    vd.textContent = `New valid peak ${sol.peak_Tw_C.toFixed(2)} °C vs team best ${tb.peak_Tw_C.toFixed(2)} °C (${tb.design_id}), printable at ${sol.dp_bar.toFixed(2)} bar loss (min rib ${sol.min_rib_mm.toFixed(2)} mm, overhang ${sol.max_overhang_deg.toFixed(1)}°).`;
+  } else if (Math.abs(deltaC) <= 0.15) {
+    const c2Str = SEARCH_DATA.check2 ? `${SEARCH_DATA.check2.best_headline_higher_Tw_C.toFixed(1)} °C 2D / ${tb.peak_Tw_C.toFixed(1)} °C 1D` : `${tb.peak_Tw_C.toFixed(1)} °C`;
+    vh.textContent = `Tied with Team's Best (${tb.design_id}: ${c2Str})`;
+    vd.textContent = `Under 700 °C with ${(700 - (SEARCH_DATA.check2 ? SEARCH_DATA.check2.best_headline_higher_Tw_C : sol.peak_Tw_C)).toFixed(1)} °C margin, ${sol.dp_bar.toFixed(2)} bar 1D loss, min rib ${sol.min_rib_mm.toFixed(2)} mm, max width ${sol.max_w_mm.toFixed(2)} mm.`;
+  } else {
+    vh.textContent = `Safe Under 700 °C (${deltaC.toFixed(1)} °C Warmer Than Team's Best)`;
+    vd.textContent = `Valid & printable at ${sol.peak_Tw_C.toFixed(1)} °C and ${sol.dp_bar.toFixed(2)} bar loss. Team best (${tb.design_id}) reaches ${tb.peak_Tw_C.toFixed(1)} °C at ${tb.dp_bar.toFixed(2)} bar.`;
+  }
+
+  renderBell3D();
+  renderAllCharts();
+}
+
+function attachControls() {
+  const bindRange = (id, key, transform = Number) => {
+    document.getElementById(id).addEventListener("input", (e) => {
+      stopGenPlay();
+      state.design[key] = transform(e.target.value);
+      updateLabelsAndSolve();
+    });
+  };
+  document.getElementById("ctrlFamily").addEventListener("change", (e) => {
+    stopGenPlay();
+    const fam = e.target.value;
+    state.design.family = fam;
+    if (fam === "straight") {
+      state.design.helix_throat_deg = 0;
+      state.design.helix_end_deg = 0;
+    } else if ((state.design.helix_throat_deg || 0) < 2) {
+      state.design.helix_throat_deg = fam === "lattice" ? 32 : 24;
+      state.design.helix_end_deg = fam === "lattice" ? 28 : 20;
+    }
+    if (fam === "branching" && !state.design.branch_noz_mult) {
+      state.design.branch_noz_mult = 2.0;
+      state.design.branch_ch_mult = 1.5;
+      state.design.x_split_noz_m = 0.335;
+      state.design.x_split_ch_m = 0.215;
+    }
+    syncSlidersFromDesign();
+    updateLabelsAndSolve();
+  });
+  document.getElementById("ctrlInlet").addEventListener("change", (e) => {
+    stopGenPlay();
+    state.design.inlet_position = e.target.value;
+    state.design.flow_direction = e.target.value === "injector_end" ? "coflow" : "counterflow";
+    updateLabelsAndSolve();
+  });
+
+  const moreBtn = document.getElementById("btnMoreSettings");
+  const moreDrawer = document.getElementById("moreDrawer");
+  moreBtn.addEventListener("click", () => {
+    const isOpen = moreDrawer.classList.toggle("open");
+    moreBtn.setAttribute("aria-expanded", String(isOpen));
+    moreBtn.textContent = isOpen ? "Hide more settings" : "More settings";
+  });
+
+  bindRange("ctrlN", "n_channels", v => Math.round(Number(v)));
+  document.getElementById("ctrlTwistThroat").addEventListener("input", (e) => {
+    stopGenPlay();
+    const val = Number(e.target.value);
+    if (val > 0.2 && state.design.family === "straight") {
+      state.design.family = "spiral";
+      document.getElementById("ctrlFamily").value = "spiral";
+    }
+    state.design.helix_throat_deg = val;
+    if (!moreDrawer.classList.contains("open")) {
+      state.design.helix_end_deg = Number((val * 0.92).toFixed(1));
+    }
+    syncSlidersFromDesign();
+    updateLabelsAndSolve();
+  });
+  bindRange("ctrlTwistEnd", "helix_end_deg");
+  bindRange("ctrlTwistX", "x_twist_m", v => Number(v) / 1000.0);
+  document.getElementById("ctrlHThroat").addEventListener("input", (e) => {
+    stopGenPlay();
+    const newH = Number(e.target.value);
+    const oldH = Math.max(0.5, Number(state.design.h_throat_mm || newH));
+    state.design.h_throat_mm = newH;
+    if (!moreDrawer.classList.contains("open")) {
+      const ratio = newH / oldH;
+      state.design.h_chamber_mm = Number(Math.max(0.90, Math.min(6.20, state.design.h_chamber_mm * ratio)).toFixed(2));
+      state.design.h_exit_mm = Number(Math.max(0.90, Math.min(6.20, state.design.h_exit_mm * ratio)).toFixed(2));
+    }
+    syncSlidersFromDesign();
+    updateLabelsAndSolve();
+  });
+  bindRange("ctrlHChamber", "h_chamber_mm");
+  bindRange("ctrlHExit", "h_exit_mm");
+  bindRange("ctrlWall", "t_wall_mm");
+  bindRange("ctrlRib", "rib_throat_mm");
+  bindRange("ctrlFlare", "rib_flare");
+
+  // Generation slider
+  const genSlider = document.getElementById("genSlider");
+  genSlider.max = SEARCH_DATA.generations.length - 1;
+  genSlider.value = SEARCH_DATA.generations.length - 1;
+
+  function applyGenerationIndex(gIdx) {
+    const g = SEARCH_DATA.generations[gIdx];
+    if (!g) return;
+    document.getElementById("genLabelText").textContent = `${g.label} (${gIdx + 1} of ${SEARCH_DATA.generations.length})`;
+    document.getElementById("genStoryText").textContent = g.story;
+    state.design = JSON.parse(JSON.stringify(g.params));
+    syncSlidersFromDesign();
+    updateLabelsAndSolve();
+  }
+
+  genSlider.addEventListener("input", (e) => {
+    stopGenPlay();
+    applyGenerationIndex(Number(e.target.value));
+  });
+
+  document.getElementById("btnLoadTeamBest").addEventListener("click", () => {
+    stopGenPlay();
+    genSlider.value = SEARCH_DATA.generations.length - 1;
+    state.design = JSON.parse(JSON.stringify(SEARCH_DATA.team_best.params));
+    document.getElementById("genLabelText").textContent = `Team's Best (${SEARCH_DATA.team_best.design_id})`;
+    syncSlidersFromDesign();
+    updateLabelsAndSolve();
+  });
+
+  document.getElementById("btnPlayGen").addEventListener("click", () => {
+    if (state.playingGen) { stopGenPlay(); return; }
+    state.playingGen = true;
+    document.getElementById("btnPlayGen").textContent = "Pause";
+    let idx = Number(genSlider.value);
+    if (idx >= SEARCH_DATA.generations.length - 1) idx = 0;
+    genSlider.value = idx;
+    applyGenerationIndex(idx);
+    state.playTimer = setInterval(() => {
+      idx++;
+      if (idx >= SEARCH_DATA.generations.length) {
+        stopGenPlay();
+        return;
+      }
+      genSlider.value = idx;
+      applyGenerationIndex(idx);
+    }, 1150);
+  });
+
+  // Camera & channel buttons
+  document.getElementById("btnPrevChan").addEventListener("click", () => {
+    state.selectedChannel = (state.selectedChannel - 1 + Math.round(state.design.n_channels)) % Math.round(state.design.n_channels);
+    renderBell3D(); renderAllCharts();
+  });
+  document.getElementById("btnNextChan").addEventListener("click", () => {
+    state.selectedChannel = (state.selectedChannel + 1) % Math.round(state.design.n_channels);
+    renderBell3D(); renderAllCharts();
+  });
+  document.getElementById("btnCutaway").addEventListener("click", (e) => {
+    state.cutaway = !state.cutaway;
+    e.target.classList.toggle("active-btn", state.cutaway);
+    renderBell3D();
+  });
+  document.getElementById("btnResetCam").addEventListener("click", () => {
+    state.yaw = -0.58; state.pitch = 0.30; state.zoom = 1.04;
+    renderBell3D();
+  });
+
+  // Pointer orbit, zoom & click-a-channel picking
+  let dragging = false, downX = 0, downY = 0, lastX = 0, lastY = 0, movedPx = 0;
+  bellCanvas.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    downX = lastX = e.clientX;
+    downY = lastY = e.clientY;
+    movedPx = 0;
+    bellCanvas.setPointerCapture(e.pointerId);
+    bellCanvas.focus();
+  });
+  bellCanvas.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    movedPx += Math.abs(dx) + Math.abs(dy);
+    lastX = e.clientX;
+    lastY = e.clientY;
+    state.yaw += dx * 0.0085;
+    state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch + dy * 0.0085));
+    renderBell3D();
+  });
+  bellCanvas.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (movedPx < 6) {
+      // Pick closest front-facing 3D channel ribbon
+      const rect = bellCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let bestChan = null, bestScore = 26;
+      for (const rib of state.projectedRibbons) {
+        for (const pt of rib.pts) {
+          const dist = Math.hypot(pt.x - mx, pt.y - my) - pt.depth * 3.0;
+          if (dist < bestScore) {
+            bestScore = dist;
+            bestChan = rib.chanIdx;
+          }
+        }
+      }
+      if (bestChan !== null) {
+        state.selectedChannel = bestChan;
+        renderBell3D();
+        renderAllCharts();
+      }
+    }
+  });
+  bellCanvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    state.zoom = Math.max(0.62, Math.min(2.1, state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+    renderBell3D();
+  }, { passive: false });
+
+  // Keyboard accessibility on canvas
+  bellCanvas.addEventListener("keydown", (e) => {
+    const N = Math.round(state.design.n_channels);
+    if (e.key === "ArrowLeft") { e.preventDefault(); state.yaw -= 0.09; renderBell3D(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); state.yaw += 0.09; renderBell3D(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); state.pitch = Math.min(1.25, state.pitch + 0.08); renderBell3D(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); state.pitch = Math.max(-1.25, state.pitch - 0.08); renderBell3D(); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); state.zoom = Math.min(2.1, state.zoom * 1.1); renderBell3D(); }
+    else if (e.key === "-") { e.preventDefault(); state.zoom = Math.max(0.62, state.zoom * 0.91); renderBell3D(); }
+    else if (e.key === "[") { e.preventDefault(); state.selectedChannel = (state.selectedChannel - 1 + N) % N; renderBell3D(); renderAllCharts(); }
+    else if (e.key === "]") { e.preventDefault(); state.selectedChannel = (state.selectedChannel + 1) % N; renderBell3D(); renderAllCharts(); }
+    else if (e.key === "r" || e.key === "R") { e.preventDefault(); state.yaw = -0.58; state.pitch = 0.30; state.zoom = 1.04; renderBell3D(); }
+    else if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlayGen").click(); }
+  });
+
+  // Hover scrubbing across the 3 axial charts
+  for (const cid of ["chartTemp", "chartPres", "chartVel"]) {
+    const cv = document.getElementById(cid);
+    cv.addEventListener("pointermove", (e) => {
+      const rect = cv.getBoundingClientRect();
+      const padL = 38, padR = 10;
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(40, rect.width - padL - padR)));
+      const xTarget = frac * 0.440;
+      const sts = state.solution.stations;
+      let bi = 0, bd = 1e9;
+      for (let i = 0; i < sts.length; i++) {
+        const d = Math.abs(sts[i].x_m - xTarget);
+        if (d < bd) { bd = d; bi = i; }
+      }
+      state.hoverStationIdx = bi;
+      const s = sts[bi];
+      document.getElementById("hoverReadout").textContent =
+        `x = ${(s.x_m * 1000).toFixed(0)} mm (s = ${(s.s_m * 1000).toFixed(0)} mm): Wall ${s.Tw_g_C.toFixed(1)} °C, Bulk ${s.Tc_C.toFixed(1)} °C, P ${s.P_cool_bar.toFixed(2)} bar, Speed ${s.vel_m_s.toFixed(1)} m/s`;
+      renderAllCharts();
+    });
+    cv.addEventListener("pointerleave", () => {
+      state.hoverStationIdx = null;
+      document.getElementById("hoverReadout").textContent = "";
+      renderAllCharts();
+    });
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active-btn"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("open"));
+      btn.classList.add("active-btn");
+      document.getElementById(btn.dataset.tab).classList.add("open");
+    });
+  });
+
+  window.addEventListener("resize", () => { renderBell3D(); renderAllCharts(); });
+}
+
+function stopGenPlay() {
+  if (state.playTimer) clearInterval(state.playTimer);
+  state.playTimer = null;
+  state.playingGen = false;
+  document.getElementById("btnPlayGen").textContent = "Play Search";
+}
+
+function populateTablesAndChecks() {
+  const c1 = SEARCH_DATA.check1;
+  const c2 = SEARCH_DATA.check2;
+  const c2Box = document.getElementById("check2BannerBox");
+
+  if (!c2) {
+    c2Box.innerHTML = `<div class="unchecked-banner"><strong>Solver check status (${SEARCH_DATA.version}):</strong> Zero parameters were fitted to wall temperatures. Check 1 tests our wall-and-coolant march out of sample against six AVIO FAST2 cold-flow pressure-drop experiments (+0.77% nominal error, 3.50% mean error) and against CIRA HYPROB DEMO-0A 96-channel CFD both without an injector ramp (unfitted closed-form Bartz: 815.5 K vs 611.5 K, +33.4% conservative margin) and driven by CIRA's published heat-flux profile (613.2 K vs 611.5 K, +0.28%). <strong>Check 2 (second calculation) is still unchecked in ${SEARCH_DATA.version}.</strong></div>`;
+  } else {
+    c2Box.innerHTML = `<div class="why-box" style="border-color:var(--border-hi)"><strong>Both calculations side by side (${SEARCH_DATA.version}, higher quoted as headline: ${c2.best_headline_higher_Tw_C.toFixed(1)} °C):</strong> Best design <strong>${c2.best_design_id}</strong> peaks at <strong>${c2.best_primary_Tw_C.toFixed(1)} °C</strong> (${c2.best_primary_dp_bar.toFixed(2)} bar) in Calculation 1 (1D fin march + NIST table, 0.00% JS/Python difference) and <strong>${c2.best_check2_Tw_C.toFixed(1)} °C</strong> (${c2.best_check2_dp_bar.toFixed(2)} bar; local rib-root ${c2.best_check2_ribmax_Tw_C.toFixed(1)} °C) in Calculation 2 (2D finite-volume CuCrZr wall-and-rib matrix slice + direct CoolProp Helmholtz EOS + Heun RK2 march). Difference: <strong>+${c2.best_peak_diff_C.toFixed(1)} °C (${c2.best_peak_diff_pct}% in K)</strong> on ${c2.best_design_id}, and ${c2.mean_abs_peak_err_pct}% mean Kelvin difference across ${c2.n_checked} designs. Plain authorship note: the same agent wrote both calculations by different methods after external helper sandboxes hit capacity limits. Zero parameters were fitted to CIRA wall temperatures.</div>`;
+  }
+
+  const checksGrid = document.getElementById("checksGrid");
+  checksGrid.innerHTML = `
+    <div class="kv-item"><div class="kv-k">Check 1 Out-of-Sample Test (AVIO Cold-Flow)</div><div class="kv-v">62.85 vs 62.37 bar (+${c1.coldflow_nom_err_pct}% nominal, 3.50% mean across 6 tests, 0 fitted params)</div></div>
+    <div class="kv-item"><div class="kv-k">Check 1 CIRA Wall Temp (No Ramp vs CIRA q)</div><div class="kv-v">Unfitted Bartz: 815.5 K (+33.4% conservative) | With CIRA q(x): 613.2 vs 611.5 K (+${c1.Tw_hg_max_err_pct}%)</div></div>
+    <div class="kv-item"><div class="kv-k">Check 2: Calc 1 (1D Fin) vs Calc 2 (2D Slice)</div><div class="kv-v">${c2 ? `${c2.best_primary_Tw_C.toFixed(1)} °C vs ${c2.best_check2_Tw_C.toFixed(1)} °C (${c2.best_peak_diff_pct}% in K; headline ${c2.best_headline_higher_Tw_C.toFixed(1)} °C)` : "Unchecked in v1.1 (added in v1.2)"}</div></div>
+    <div class="kv-item"><div class="kv-k">Smallest LPBF Wall &amp; Overhang Allowed</div><div class="kv-v">Wall &ge; 0.80 mm, Rib &ge; 0.70 mm, Width 0.80 to 4.80 mm, Overhang &le; 45.0°</div></div>
+  `;
+
+  // Family table
+  const fTbody = document.querySelector("#familyTable tbody");
+  fTbody.innerHTML = "";
+  for (const fam of ["spiral", "branching", "straight", "lattice"]) {
+    const fc = SEARCH_DATA.family_champions[fam];
+    if (!fc) continue;
+    const tr = document.createElement("tr");
+    tr.className = "clickable-row";
+    tr.innerHTML = `
+      <td style="font-weight:600;text-transform:capitalize">${fc.family}</td>
+      <td>${fc.design_id}</td>
+      <td>${fc.n_channels}</td>
+      <td>${fc.inlet_position.replace(/_/g, " ")}</td>
+      <td style="color:${tempToRgb(fc.peak_Tw_C, 1.25)};font-weight:600">${fc.peak_Tw_C.toFixed(2)} °C</td>
+      <td>${fc.throat_Tw_C.toFixed(1)} °C</td>
+      <td>${fc.dp_bar.toFixed(2)} bar</td>
+      <td>${fc.min_rib_mm.toFixed(2)} / ${fc.max_w_mm.toFixed(2)} mm</td>
+    `;
+    tr.addEventListener("click", () => {
+      stopGenPlay();
+      state.design = JSON.parse(JSON.stringify(fc.params));
+      syncSlidersFromDesign();
+      updateLabelsAndSolve();
+    });
+    fTbody.appendChild(tr);
+  }
+
+  // Designs tried summary & sample table
+  document.getElementById("totalDesignsCount").textContent = SEARCH_DATA.total_designs;
+  document.getElementById("designsSummaryLine").textContent =
+    `${SEARCH_DATA.total_designs} designs evaluated in designs.csv: ${SEARCH_DATA.printable_designs} printable, ${SEARCH_DATA.valid_designs} within 10.0 bar pump budget, ${SEARCH_DATA.under_700_valid} under 700 °C. Click any row to inspect in 3D.`;
+
+  const dTbody = document.querySelector("#designsSampleTable tbody");
+  dTbody.innerHTML = "";
+  for (const r of SEARCH_DATA.sample_table) {
+    const tr = document.createElement("tr");
+    tr.className = "clickable-row";
+    const statusTxt = r.valid ? (r.peak_C < 700 ? "PASS (<700 °C)" : "Over 700 °C") : `Refused: ${r.reason}`;
+    tr.innerHTML = `
+      <td>${r.id}</td>
+      <td>${r.gen}</td>
+      <td style="text-transform:capitalize">${r.family}</td>
+      <td>${r.N}</td>
+      <td>${r.h_thr.toFixed(2)} / ${r.h_ch.toFixed(2)}</td>
+      <td>${r.twist.toFixed(1)}°</td>
+      <td style="color:${tempToRgb(r.peak_C, 1.2)};font-weight:600">${r.peak_C.toFixed(1)}</td>
+      <td>${r.dp_bar.toFixed(2)}</td>
+      <td>${statusTxt}</td>
+    `;
+    tr.addEventListener("click", () => {
+      stopGenPlay();
+      state.design = JSON.parse(JSON.stringify(r.params));
+      syncSlidersFromDesign();
+      updateLabelsAndSolve();
+    });
+    dTbody.appendChild(tr);
+  }
+}
+
+// Initialize on load
+populateTablesAndChecks();
+attachControls();
+const lastGen = SEARCH_DATA.generations[SEARCH_DATA.generations.length - 1];
+document.getElementById("genLabelText").textContent = `${lastGen.label} (${SEARCH_DATA.generations.length} of ${SEARCH_DATA.generations.length})`;
+document.getElementById("genStoryText").textContent = lastGen.story;
+syncSlidersFromDesign();
+updateLabelsAndSolve();
+</script>
+</body>
+</html>
